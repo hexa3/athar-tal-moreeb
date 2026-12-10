@@ -1,0 +1,10 @@
+{
+  "name": "athar-tal-moreeb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Links every camp at Tal Moreeb to the plastic it leaves",
+  "scripts": {
+    "test": "node --test",
+    "start": "cd app && python3 -m http.server 8000"
+  }
+}

@@ -1,0 +1,578 @@
+/* Athar app: hash-routed single page, data in localStorage, works offline. */
+(function () {
+  'use strict';
+  var C = window.AtharCore;
+  var KEY = 'athar.v1';
+  var view = document.getElementById('view');
+  var flashMsg = null;
+
+  // ---------- storage ----------
+  function blank() {
+    return {
+      seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [],
+      settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, points: 'Gate A collection tent; Liwa Village bins' },
+      demo: false
+    };
+  }
+  function load() {
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.camps) return Object.assign(blank(), d); } catch (e) {}
+    return blank();
+  }
+  var db = load();
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+  // ---------- helpers ----------
+  function e(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function now() { return Date.now(); }
+  function fmtTime(t) {
+    if (!t) return '—';
+    var d = new Date(t);
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' +
+      d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  function ago(t) {
+    var h = (now() - t) / C.HOUR;
+    if (h < 0) return 'in ' + Math.round(-h) + ' h';
+    return h < 1 ? Math.round(h * 60) + ' min ago' : Math.round(h) + ' h ago';
+  }
+  function pill(st) { return '<span class="pill s-' + st + '">' + st + '</span>'; }
+  function num(v, d) { return isFinite(v) ? Number(v).toFixed(d == null ? 1 : d) : '—'; }
+  function form(el) {
+    var o = {};
+    new FormData(el).forEach(function (v, k) { o[k] = v; });
+    return o;
+  }
+  function flash(msg, bad) { flashMsg = { msg: msg, bad: bad }; }
+  function flashHTML() {
+    if (!flashMsg) return '';
+    var h = '<div class="flash' + (flashMsg.bad ? ' err' : '') + '">' + e(flashMsg.msg) + '</div>';
+    flashMsg = null;
+    return h;
+  }
+  function campByCode(code) { return db.camps.find(function (c) { return c.code === code; }); }
+  function demoBanner() {
+    return db.demo ? '<div class="note noprint" style="margin-bottom:12px"><b>Demo data.</b> These camps and counts are invented to show how the tool works. Clear them in Data before the pilot.</div>' : '';
+  }
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  // GPS fix -> local metres. The first fix becomes the map centre if none is set.
+  function locate(cb) {
+    if (!navigator.geolocation) return cb(null, 'This device has no GPS access.');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var lat = p.coords.latitude, lon = p.coords.longitude;
+      if (!db.settings.centre) { db.settings.centre = { lat: lat, lon: lon }; save(); }
+      var loc = C.toLocal(lat, lon, db.settings.centre);
+      cb({ lat: lat, lon: lon, x: loc.x, y: loc.y, acc: Math.round(p.coords.accuracy) });
+    }, function (err) { cb(null, err.message); }, { enableHighAccuracy: true, timeout: 15000 });
+  }
+  function bindGps(root) {
+    var b = root.querySelector('[data-gps]');
+    if (!b) return;
+    b.onclick = function () {
+      b.textContent = 'Locating…';
+      locate(function (pos, err) {
+        if (!pos) { b.textContent = 'GPS failed: ' + err; return; }
+        root.querySelector('[name=x]').value = pos.x;
+        root.querySelector('[name=y]').value = pos.y;
+        root.querySelector('[name=lat]').value = pos.lat.toFixed(6);
+        root.querySelector('[name=lon]').value = pos.lon.toFixed(6);
+        b.textContent = 'Located (±' + pos.acc + ' m)';
+      });
+    };
+  }
+  var locFields =
+    '<div class="row"><button type="button" class="ghost" data-gps>Use my GPS</button>' +
+    '<span class="muted">or enter metres east / north of festival centre</span></div>' +
+    '<div class="grid" style="margin-top:8px">' +
+    '<label>East (m)<input name="x" type="number" step="1"></label>' +
+    '<label>North (m)<input name="y" type="number" step="1"></label>' +
+    '<input type="hidden" name="lat"><input type="hidden" name="lon"></div>';
+
+  // ---------- views ----------
+  var routes = {};
+
+  routes.checkin = function () {
+    var zones = db.zones.map(function (z) { return '<option>' + e(z.id) + '</option>'; }).join('');
+    var tomorrow = new Date(now() + 24 * C.HOUR); tomorrow.setMinutes(0, 0, 0);
+    var local = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    var recent = db.camps.slice(-8).reverse().map(function (c) {
+      return '<tr><td><a href="#/tag/' + e(c.code) + '">' + e(c.code) + '</a></td><td>' + e(c.name) + '</td><td>' +
+        pill(C.campStatus(c, now())) + '</td><td class="num">' + c.bagsIssued + '</td><td>' + fmtTime(c.checkedInAt) + '</td></tr>';
+    }).join('');
+    return demoBanner() + flashHTML() +
+      '<h1>Camp check-in</h1>' +
+      '<p class="muted">For the volunteer at the camping gate or walking the camp rows. Each camp gets a code, numbered bags and a tag. The code links the camp to whatever it leaves behind.</p>' +
+      '<form class="card" id="f">' +
+      '<div class="grid">' +
+      '<label>Camp or family name<input name="name" required placeholder="e.g. Al Mansoori family"></label>' +
+      '<label>Mobile for reminder (optional)<input name="phone" type="tel" placeholder="05x xxx xxxx"></label>' +
+      '<label>Survey zone<select name="zone"><option value="">none / outside zones</option>' + zones + '</select></label>' +
+      '<label>Tents<input name="tents" type="number" min="1" value="1"></label>' +
+      '<label>People<input name="people" type="number" min="1" value="6"></label>' +
+      '<label>Expected departure<input name="dep" type="datetime-local" value="' + local + '"></label>' +
+      '<label>Bags issued<input name="bags" type="number" min="1" value="3" required></label>' +
+      '<label>Deposit taken (AED)<input name="deposit" type="number" min="0" value="' + e(db.settings.deposit) + '"></label>' +
+      '</div>' +
+      '<label><input type="checkbox" name="grazing"> Camp is next to camel grazing or a herd route</label>' +
+      locFields +
+      '<div class="row" style="margin-top:12px"><button>Register camp and print tag</button></div>' +
+      '</form>' +
+      (recent ? '<h2>Latest camps</h2><div class="card"><table><tr><th>Code</th><th>Camp</th><th>Status</th><th class="num">Bags</th><th>Checked in</th></tr>' + recent + '</table></div>' : '');
+  };
+  routes.checkin.bind = function () {
+    var f = document.getElementById('f');
+    bindGps(f);
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f);
+      var code;
+      do { code = C.campCode(db.seq++); } while (campByCode(code));
+      db.camps.push({
+        code: code, name: o.name.trim(), phone: o.phone.trim(), zone: o.zone,
+        tents: +o.tents || 1, people: +o.people || 0,
+        expectedDeparture: o.dep ? new Date(o.dep).getTime() : null,
+        bagsIssued: +o.bags || 1, bagsReturned: 0, kgReturned: 0, deposit: +o.deposit || 0,
+        nearGrazing: !!o.grazing,
+        x: o.x === '' ? null : +o.x, y: o.y === '' ? null : +o.y,
+        lat: o.lat ? +o.lat : null, lon: o.lon ? +o.lon : null,
+        checkedInAt: now()
+      });
+      save();
+      location.hash = '#/tag/' + code;
+    };
+  };
+
+  routes.tag = function (code) {
+    var c = campByCode(code);
+    if (!c) return '<p>No camp with code ' + e(code) + '.</p>';
+    return '<div class="row noprint" style="margin-bottom:12px"><button onclick="print()">Print tag</button>' +
+      '<a class="btn ghost" href="#/checkin">Next camp</a></div>' +
+      '<div class="tag">' +
+      '<div class="muted">Liwa International Festival · Tal Moreeb</div>' +
+      '<div class="ar" lang="ar" dir="rtl">رمز المخيم</div>' +
+      '<div class="code">' + e(c.code) + '</div>' +
+      '<div><b>' + e(c.name) + '</b> · ' + c.bagsIssued + ' bags</div>' +
+      '<p class="ar" lang="ar" dir="rtl">عند المغادرة، أعيدوا الأكياس إلى نقطة الجمع واستردوا التأمين. حافظوا على الصحراء وعلى الإبل.</p>' +
+      '<ol><li>Write <b>' + e(c.code) + '</b> on every bag (marker provided).</li>' +
+      '<li>Tie bags shut and keep them weighted in camp. Wind empties open bags.</li>' +
+      '<li>When you leave, bring the bags to: ' + e(db.settings.points) + '.</li>' +
+      '<li>Show this code. Get your AED ' + e(c.deposit) + ' back and a festival raffle ticket.</li></ol>' +
+      '<p class="muted" style="font-size:12px">Plastic kills camels: about 1 in 100 camel deaths in the UAE (Eriksen, Wernery et al., J. Arid Environments, 2021). Bags left here reach a stomach, not a bin.</p>' +
+      '</div>';
+  };
+
+  routes['return'] = function (code) {
+    var c = code && campByCode(code);
+    var log = db.returns.slice(-10).reverse().map(function (r) {
+      return '<tr><td>' + e(r.code) + '</td><td class="num">' + r.bags + '</td><td class="num">' + num(r.kg) + '</td><td>' + fmtTime(r.at) + '</td></tr>';
+    }).join('');
+    var body;
+    if (!c) {
+      body = '<form class="card" id="look"><label>Camp code on the bag or tag<input name="code" class="big" autocomplete="off" placeholder="TM-XXXX" autofocus></label>' +
+        '<button>Find camp</button></form>';
+    } else {
+      var st = C.campStatus(c, now());
+      var out = Math.max(0, c.bagsIssued - c.bagsReturned);
+      body = '<div class="card"><div class="row"><span class="big">' + e(c.code) + '</span>' + pill(st) + '</div>' +
+        '<p><b>' + e(c.name) + '</b> · issued ' + c.bagsIssued + ' · returned ' + c.bagsReturned + ' · <b>' + out + ' still out</b></p>' +
+        '<form id="ret"><div class="grid">' +
+        '<label>Bags handed in now<input name="bags" type="number" min="0" value="' + out + '"></label>' +
+        '<label>Weight (kg, optional)<input name="kg" type="number" min="0" step="0.1"></label>' +
+        '<label>Extra loose items handed in<input name="extra" type="number" min="0" value="0"></label>' +
+        '</div><label><input type="checkbox" name="leaving" checked> Camp is leaving now</label>' +
+        '<div class="row"><button>Record return</button><a class="btn ghost" href="#/return">Cancel</a></div></form></div>';
+    }
+    return demoBanner() + flashHTML() + '<h1>Bag return</h1>' +
+      '<p class="muted">At the collection point. Typing mistakes are caught: every code carries a check symbol.</p>' + body +
+      (log ? '<h2>Recent returns</h2><div class="card"><table><tr><th>Camp</th><th class="num">Bags</th><th class="num">kg</th><th>Time</th></tr>' + log + '</table></div>' : '');
+  };
+  routes['return'].bind = function (code) {
+    var look = document.getElementById('look');
+    if (look) look.onsubmit = function (ev) {
+      ev.preventDefault();
+      var parsed = C.parseCode(form(look).code);
+      if (!parsed) { flash('That code is not valid. Check the four symbols after TM-.', true); return render(); }
+      if (!campByCode(parsed)) { flash(parsed + ' is valid but not registered on this device. Import the latest data or register it.', true); return render(); }
+      location.hash = '#/return/' + parsed;
+    };
+    var ret = document.getElementById('ret');
+    if (ret) ret.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(ret), c = campByCode(code), t = now();
+      var bags = +o.bags || 0, kg = +o.kg || 0;
+      c.bagsReturned += bags; c.kgReturned += kg;
+      if (o.leaving && !c.departedAt) c.departedAt = t;
+      db.returns.push({ code: c.code, bags: bags, kg: kg, extra: +o.extra || 0, at: t });
+      save();
+      var st = C.campStatus(c, t);
+      flash(st === 'returned'
+        ? c.code + ': all bags back. Refund AED ' + c.deposit + ' and give a raffle ticket.'
+        : c.code + ': ' + (c.bagsIssued - c.bagsReturned) + ' bag(s) still out. Crew will be alerted when the camp leaves.');
+      location.hash = '#/return';
+    };
+  };
+
+  // ---------- map ----------
+  var COLORS = { active: '#2a6f97', returned: '#2f7d4f', partial: '#c27c0e', missing: '#b3261e', cleared: '#6b6b6b' };
+  function mapSVG(opts) {
+    opts = opts || {};
+    var wind = db.settings.wind, t = now();
+    var pts = [];
+    db.camps.forEach(function (c) { if (c.x != null) pts.push([c.x, c.y]); });
+    db.zones.forEach(function (z) { pts.push([z.x - z.side / 2, z.y - z.side / 2], [z.x + z.side / 2, z.y + z.side / 2]); });
+    db.reports.forEach(function (r) { if (r.x != null) pts.push([r.x, r.y]); });
+    if (!pts.length) return '<div class="card muted">Nothing to map yet. Camps, zones and sightings with a location appear here.</div>';
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
+    var pad = 250;
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+    var span = Math.max(maxX - minX, maxY - minY, 1000);
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    minX = cx - span / 2; minY = cy - span / 2;
+    var W = 800, s = W / span;
+    function X(x) { return ((x - minX) * s).toFixed(1); }
+    function Y(y) { return (W - (y - minY) * s).toFixed(1); }
+    var g = [];
+    var step = span > 4000 ? 1000 : span > 2000 ? 500 : 250;
+    for (var gx = Math.ceil(minX / step) * step; gx < minX + span; gx += step) g.push('<line x1="' + X(gx) + '" y1="0" x2="' + X(gx) + '" y2="' + W + '" stroke="#d6c09c" stroke-width="1"/>');
+    for (var gy = Math.ceil(minY / step) * step; gy < minY + span; gy += step) g.push('<line x1="0" y1="' + Y(gy) + '" x2="' + W + '" y2="' + Y(gy) + '" stroke="#d6c09c" stroke-width="1"/>');
+    db.zones.forEach(function (z) {
+      var col = z.arm === 'pilot' ? '#2f7d4f' : '#555';
+      g.push('<rect x="' + X(z.x - z.side / 2) + '" y="' + Y(z.y + z.side / 2) + '" width="' + (z.side * s).toFixed(1) + '" height="' + (z.side * s).toFixed(1) +
+        '" fill="' + col + '" fill-opacity=".08" stroke="' + col + '" stroke-dasharray="' + (z.arm === 'pilot' ? '0' : '6 4') + '" stroke-width="2"/>');
+      g.push('<text x="' + X(z.x - z.side / 2) + '" y="' + (Y(z.y + z.side / 2) - 4) + '" font-size="12" fill="' + col + '">' + e(z.id) + ' ' + z.arm + '</text>');
+    });
+    db.camps.forEach(function (c) {
+      if (c.x == null) return;
+      var st = C.campStatus(c, t);
+      if ((st === 'missing' || st === 'partial') && wind.speed) {
+        var left = c.departedAt || c.expectedDeparture || t;
+        var d = C.driftOffset(wind, Math.max(1, (t - left) / C.HOUR));
+        g.push('<line x1="' + X(c.x) + '" y1="' + Y(c.y) + '" x2="' + X(c.x + d.dx) + '" y2="' + Y(c.y + d.dy) +
+          '" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>');
+      }
+      var r = st === 'missing' ? 8 : 6;
+      g.push('<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="' + r + '" fill="' + COLORS[st] + '" stroke="#fff" stroke-width="1.5"><title>' +
+        e(c.code + ' ' + c.name + ' (' + st + ')') + '</title></circle>');
+      if (st === 'missing' || st === 'partial') g.push('<text x="' + (+X(c.x) + 10) + '" y="' + (+Y(c.y) + 4) + '" font-size="11" fill="#5a1611">' + e(c.code) + '</text>');
+    });
+    db.reports.forEach(function (r) {
+      if (r.x == null) return;
+      var px = +X(r.x), py = +Y(r.y);
+      g.push('<path d="M' + px + ' ' + (py - 8) + ' L' + (px + 7) + ' ' + (py + 5) + ' L' + (px - 7) + ' ' + (py + 5) + 'Z" fill="#6d2c91" stroke="#fff"><title>' +
+        e('Sighting: ' + r.count + ' ' + r.type + (r.animal ? ' (animal contact)' : '')) + '</title></path>');
+    });
+    // wind arrow and scale
+    var to = ((wind.from + 180) % 360) * Math.PI / 180;
+    var ax = 60, ay = 60, len = 34;
+    g.push('<circle cx="' + ax + '" cy="' + ay + '" r="44" fill="#fffaf2" opacity=".9"/>');
+    g.push('<line x1="' + (ax - Math.sin(to) * len / 2) + '" y1="' + (ay + Math.cos(to) * len / 2) + '" x2="' + (ax + Math.sin(to) * len / 2) + '" y2="' + (ay - Math.cos(to) * len / 2) +
+      '" stroke="#2a6f97" stroke-width="4" marker-end="url(#warr)"/>');
+    g.push('<text x="' + ax + '" y="' + (ay + 38) + '" font-size="11" text-anchor="middle">wind ' + wind.speed + ' km/h</text>');
+    g.push('<text x="' + (W - 20) + '" y="24" font-size="16" font-weight="700" text-anchor="middle">N ↑</text>');
+    var bar = step * s;
+    g.push('<line x1="20" y1="' + (W - 20) + '" x2="' + (20 + bar) + '" y2="' + (W - 20) + '" stroke="#2b2118" stroke-width="3"/>');
+    g.push('<text x="20" y="' + (W - 28) + '" font-size="12">' + step + ' m</text>');
+    return '<svg class="map" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Map of camps and survey zones">' +
+      '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>' +
+      '<marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a6f97"/></marker></defs>' +
+      g.join('') + '</svg>' +
+      '<div class="legend">' + Object.keys(COLORS).map(function (k) { return '<span><i style="background:' + COLORS[k] + '"></i>' + k + '</span>'; }).join('') +
+      '<span><i style="background:#6d2c91;border-radius:0"></i>sighting</span><span>dashed red = likely drift of lost plastic</span></div>';
+  }
+
+  routes.crew = function () {
+    var t = now(), wind = db.settings.wind;
+    var s = C.schemeStats(db.camps, t);
+    var queue = db.camps.map(function (c) { return { c: c, risk: C.riskScore(c, t, wind) }; })
+      .filter(function (q) { return q.risk > 0; })
+      .sort(function (a, b) { return b.risk - a.risk; });
+    var rows = queue.map(function (q, i) {
+      var c = q.c, left = c.departedAt || c.expectedDeparture;
+      var d = C.driftOffset(wind, Math.max(1, (t - left) / C.HOUR));
+      var dist = Math.round(Math.hypot(d.dx, d.dy));
+      return '<tr><td class="num">' + (i + 1) + '</td><td><b>' + e(c.code) + '</b><br><span class="muted">' + e(c.name) + '</span></td><td>' + pill(C.campStatus(c, t)) +
+        (c.nearGrazing ? '<br><span class="muted">near grazing</span>' : '') + '</td><td class="num">' + (c.bagsIssued - c.bagsReturned) + '</td><td>' + ago(left) +
+        '</td><td>' + (c.x != null ? c.x + ' E, ' + c.y + ' N<br><span class="muted">search ' + dist + ' m downwind</span>' : '<span class="muted">no location</span>') +
+        '</td><td class="num"><b>' + q.risk + '</b></td><td><button class="small" data-clear="' + e(c.code) + '">Cleared</button></td></tr>';
+    }).join('');
+    return demoBanner() + flashHTML() + '<h1>Crew dispatch</h1>' +
+      '<p class="muted">Camps that left without returning their bags, ranked by bags still out, hours since departure, wind and nearness to camels. Go to the top of the list first, before wind spreads it.</p>' +
+      '<div class="stats">' +
+      '<div class="stat"><b>' + s.camps + '</b><span>camps registered</span></div>' +
+      '<div class="stat"><b>' + Math.round(s.returnRate * 100) + '%</b><span>bags returned (' + s.bagsReturned + '/' + s.bagsIssued + ')</span></div>' +
+      '<div class="stat"><b>' + num(s.kgReturned, 0) + ' kg</b><span>waste back for disposal</span></div>' +
+      '<div class="stat"><b>' + queue.length + '</b><span>sites to check</span></div></div>' +
+      '<form class="card row" id="wind"><label style="flex:1">Wind from (degrees)<input name="from" type="number" min="0" max="359" value="' + wind.from + '"></label>' +
+      '<label style="flex:1">Wind speed (km/h)<input name="speed" type="number" min="0" value="' + wind.speed + '"></label><button>Update wind</button></form>' +
+      mapSVG() +
+      '<h2>Priority list</h2><div class="card">' + (rows ? '<table><tr><th class="num">#</th><th>Camp</th><th>Status</th><th class="num">Bags out</th><th>Left</th><th>Where</th><th class="num">Risk</th><th></th></tr>' + rows + '</table>'
+        : '<span class="muted">No camp has left bags unaccounted for. Good.</span>') + '</div>';
+  };
+  routes.crew.bind = function () {
+    var w = document.getElementById('wind');
+    w.onsubmit = function (ev) { ev.preventDefault(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0 }; save(); render(); };
+    view.querySelectorAll('[data-clear]').forEach(function (b) {
+      b.onclick = function () {
+        var c = campByCode(b.getAttribute('data-clear'));
+        var items = prompt('Items picked up at and downwind of ' + c.code + '?', '0');
+        if (items === null) return;
+        c.clearedAt = now();
+        db.clears.push({ code: c.code, items: +items || 0, at: c.clearedAt });
+        save(); flash(c.code + ' marked cleared, ' + (+items || 0) + ' items collected.'); render();
+      };
+    });
+  };
+
+  // ---------- survey ----------
+  routes.survey = function () {
+    var a = C.analyse(db.zones, db.counts);
+    var zoneOpts = db.zones.map(function (z) { return '<option>' + e(z.id) + '</option>'; }).join('');
+    var zrows = a.rows.map(function (r) {
+      var z = db.zones.find(function (q) { return q.id === r.id; });
+      var n = db.counts.filter(function (c) { return c.zoneId === r.id; }).length;
+      return '<tr><td><b>' + e(r.id) + '</b></td><td><span class="pill a-' + r.arm + '">' + r.arm + '</span></td><td class="num">' + z.side + '×' + z.side + ' m</td><td class="num">' + n +
+        '</td><td class="num">' + num(r.baseline) + '</td><td class="num">' + num(r.after) + '</td><td class="num">' + (isFinite(r.pct) ? num(r.pct, 0) + '%' : '—') + '</td></tr>';
+    }).join('');
+    var verdict;
+    if (!isFinite(a.did)) verdict = '<span class="muted">Needs at least one pilot and one control zone with both a baseline and an after count.</span>';
+    else verdict = '<p style="font-size:17px">Pilot zones changed by <b>' + num(a.pilotPct, 0) + '%</b>, control zones by <b>' + num(a.controlPct, 0) + '%</b>.</p>' +
+      '<p>Difference-in-differences: <b>' + num(a.did, 2) + '</b> items per 1,000 m² (negative = less litter where Athar ran). ' +
+      'One-sided p = <b>' + num(a.p, 3) + '</b> by ' + e(a.method) + ' over ' + (a.nPilot + a.nControl) + ' zones.</p>' + barChart(a);
+    var log = db.counts.slice(-8).reverse().map(function (c) {
+      return '<tr><td>' + e(c.zoneId) + '</td><td>' + e(c.phase) + '</td><td>' + e(c.date) + '</td><td class="num">' + C.countTotal(c) + '</td><td>' + e(c.by || '') + '</td></tr>';
+    }).join('');
+    return demoBanner() + flashHTML() + '<h1>Litter survey</h1>' +
+      '<p class="muted">Fixed zones near camping areas. Count every plastic item visible on a walk through the zone, before the pilot and after camps leave. Pilot zones get Athar bags and tags; control zones get nothing extra. See docs/pilot-protocol.md.</p>' +
+      '<div class="card"><h2 style="margin-top:0">Result</h2>' + verdict + '</div>' +
+      '<div class="card"><table><tr><th>Zone</th><th>Arm</th><th class="num">Size</th><th class="num">Counts</th><th class="num">Baseline /1000m²</th><th class="num">After /1000m²</th><th class="num">Change</th></tr>' +
+      (zrows || '<tr><td colspan="7" class="muted">No zones yet.</td></tr>') + '</table></div>' +
+      '<h2>Record a count</h2><form class="card" id="cnt"><div class="grid">' +
+      '<label>Zone<select name="zoneId" required>' + zoneOpts + '</select></label>' +
+      '<label>Phase<select name="phase"><option value="baseline">baseline (before)</option><option value="after">after</option></select></label>' +
+      '<label>Date<input name="date" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+      '<label>Counter initials<input name="by" maxlength="4"></label>' +
+      C.CATEGORIES.map(function (k) { return '<label>' + ({ bags: 'Plastic bags', bottles: 'Bottles', rope: 'Rope / twine', food: 'Food packaging', other: 'Other plastic' })[k] + '<input name="' + k + '" type="number" min="0" value="0"></label>'; }).join('') +
+      '</div><button>Save count</button></form>' +
+      (log ? '<div class="card"><table><tr><th>Zone</th><th>Phase</th><th>Date</th><th class="num">Items</th><th>By</th></tr>' + log + '</table></div>' : '') +
+      '<h2>Add a zone</h2><form class="card" id="zone"><div class="grid">' +
+      '<label>Zone ID<input name="id" required placeholder="P1, C1…"></label>' +
+      '<label>Arm<select name="arm"><option value="pilot">pilot</option><option value="control">control</option></select></label>' +
+      '<label>Side length (m)<input name="side" type="number" min="10" value="50"></label>' +
+      '</div>' + locFields + '<button style="margin-top:10px">Add zone</button></form>';
+  };
+  function barChart(a) {
+    var rows = a.rows.filter(function (r) { return r.complete; });
+    var max = 1;
+    rows.forEach(function (r) { max = Math.max(max, r.baseline, r.after); });
+    var bw = 26, gap = 18, H = 160, W = rows.length * (bw * 2 + gap) + 40;
+    var g = rows.map(function (r, i) {
+      var x = 30 + i * (bw * 2 + gap), hb = r.baseline / max * H, ha = r.after / max * H;
+      var col = r.arm === 'pilot' ? '#2f7d4f' : '#6b6b6b';
+      return '<rect x="' + x + '" y="' + (H - hb + 10) + '" width="' + bw + '" height="' + hb + '" fill="' + col + '" opacity=".35"/>' +
+        '<rect x="' + (x + bw) + '" y="' + (H - ha + 10) + '" width="' + bw + '" height="' + ha + '" fill="' + col + '"/>' +
+        '<text x="' + (x + bw) + '" y="' + (H + 26) + '" font-size="12" text-anchor="middle">' + e(r.id) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + Math.max(W, 200) + ' ' + (H + 34) + '" style="width:100%;max-width:' + Math.max(W, 200) * 1.4 + 'px">' +
+      '<line x1="24" y1="' + (H + 10) + '" x2="' + W + '" y2="' + (H + 10) + '" stroke="#2b2118"/>' + g + '</svg>' +
+      '<div class="legend"><span>light bar = baseline, solid = after</span><span><i style="background:#2f7d4f"></i>pilot</span><span><i style="background:#6b6b6b"></i>control</span><span>items per 1,000 m²</span></div>';
+  }
+  routes.survey.bind = function () {
+    var cnt = document.getElementById('cnt'), zone = document.getElementById('zone');
+    bindGps(zone);
+    cnt.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(cnt);
+      if (!o.zoneId) { flash('Add a zone first.', true); return render(); }
+      var rec = { zoneId: o.zoneId, phase: o.phase, date: o.date, by: o.by, at: now() };
+      C.CATEGORIES.forEach(function (k) { rec[k] = +o[k] || 0; });
+      db.counts.push(rec); save();
+      flash('Saved: ' + C.countTotal(rec) + ' items in ' + o.zoneId + ' (' + o.phase + ').'); render();
+    };
+    zone.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(zone);
+      var id = o.id.trim().toUpperCase();
+      if (db.zones.some(function (z) { return z.id === id; })) { flash('Zone ' + id + ' already exists.', true); return render(); }
+      var side = +o.side || 50;
+      db.zones.push({ id: id, arm: o.arm, side: side, area: side * side, x: +o.x || 0, y: +o.y || 0, lat: o.lat ? +o.lat : null, lon: o.lon ? +o.lon : null });
+      save(); flash('Zone ' + id + ' added.'); render();
+    };
+  };
+
+  // ---------- sightings ----------
+  routes.report = function () {
+    var list = db.reports.slice().reverse().map(function (r) {
+      return '<tr><td>' + fmtTime(r.at) + '</td><td>' + e(r.type) + '</td><td class="num">' + r.count + '</td><td>' + (r.animal ? '<b>yes</b>' : '') + '</td><td>' + e(r.who) +
+        '</td><td>' + (r.x != null ? r.x + ' E, ' + r.y + ' N' : '') + '</td><td>' + e(r.note) + '</td></tr>';
+    }).join('');
+    return demoBanner() + flashHTML() + '<h1>Plastic sightings</h1>' +
+      '<p class="muted">For camel owners, rangers and anyone who sees plastic away from camps. Sightings appear on the crew map.</p>' +
+      '<form class="card" id="rep"><div class="grid">' +
+      '<label>What<select name="type"><option>bags</option><option>bottles</option><option>rope</option><option>food packaging</option><option>mixed</option></select></label>' +
+      '<label>Roughly how many<input name="count" type="number" min="1" value="1"></label>' +
+      '<label>Reported by<select name="who"><option>camel owner</option><option>ranger</option><option>volunteer</option><option>visitor</option></select></label>' +
+      '</div><label><input type="checkbox" name="animal"> Camels or other animals were at or eating it</label>' +
+      '<label>Note<input name="note" placeholder="e.g. caught on fence west of the car park"></label>' + locFields +
+      '<button style="margin-top:10px">Send sighting</button></form>' +
+      (list ? '<div class="card"><table><tr><th>When</th><th>What</th><th class="num">#</th><th>Animal</th><th>By</th><th>Where</th><th>Note</th></tr>' + list + '</table></div>' : '');
+  };
+  routes.report.bind = function () {
+    var f = document.getElementById('rep');
+    bindGps(f);
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f);
+      db.reports.push({ type: o.type, count: +o.count || 1, who: o.who, animal: !!o.animal, note: o.note, x: o.x === '' ? null : +o.x, y: o.y === '' ? null : +o.y, lat: o.lat ? +o.lat : null, lon: o.lon ? +o.lon : null, at: now() });
+      save(); flash('Sighting saved. Thank you.'); render();
+    };
+  };
+
+  // ---------- data ----------
+  routes.data = function () {
+    var c = db.settings.centre;
+    return flashHTML() + '<h1>Data</h1>' +
+      '<div class="card"><h2 style="margin-top:0">Export</h2><p class="muted">Each phone keeps its own records. At the end of every shift, export and merge into the shared sheet (or import here on the coordinator laptop).</p>' +
+      '<div class="row"><button data-x="json">Full backup (JSON)</button><button class="ghost" data-x="camps">Camps CSV</button><button class="ghost" data-x="counts">Survey counts CSV</button><button class="ghost" data-x="returns">Returns CSV</button></div></div>' +
+      '<div class="card"><h2 style="margin-top:0">Import / merge</h2><p class="muted">Merges another device\'s backup. Records already here are kept; new ones are added.</p><input type="file" id="imp" accept="application/json"></div>' +
+      '<form class="card" id="set"><h2 style="margin-top:0">Settings</h2><div class="grid">' +
+      '<label>Festival centre latitude<input name="lat" value="' + (c ? c.lat : '') + '" placeholder="set from first GPS fix"></label>' +
+      '<label>Festival centre longitude<input name="lon" value="' + (c ? c.lon : '') + '"></label>' +
+      '<label>Deposit (AED)<input name="deposit" type="number" value="' + e(db.settings.deposit) + '"></label>' +
+      '</div><label>Return points (shown on tags)<input name="points" value="' + e(db.settings.points) + '"></label><button>Save settings</button></form>' +
+      '<div class="card"><h2 style="margin-top:0">Demo and reset</h2><div class="row"><button class="ghost" id="demo">Load demo data</button><button class="danger" id="wipe">Delete all data on this device</button></div></div>';
+  };
+  function mergeById(target, incoming, keyFn) {
+    var seen = new Set(target.map(keyFn));
+    (incoming || []).forEach(function (r) { if (!seen.has(keyFn(r))) { target.push(r); seen.add(keyFn(r)); } });
+  }
+  routes.data.bind = function () {
+    view.querySelectorAll('[data-x]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-x'), stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+        if (k === 'json') return download('athar-' + stamp + '.json', JSON.stringify(db, null, 1), 'application/json');
+        if (k === 'camps') return download('athar-camps-' + stamp + '.csv', C.toCSV(db.camps.map(function (c) {
+          return Object.assign({}, c, { status: C.campStatus(c, now()), checkedIn: new Date(c.checkedInAt).toISOString(), departed: c.departedAt ? new Date(c.departedAt).toISOString() : '' });
+        }), ['code', 'name', 'zone', 'tents', 'people', 'bagsIssued', 'bagsReturned', 'kgReturned', 'deposit', 'nearGrazing', 'x', 'y', 'lat', 'lon', 'checkedIn', 'departed', 'status']), 'text/csv');
+        if (k === 'counts') return download('athar-counts-' + stamp + '.csv', C.toCSV(db.counts.map(function (c) {
+          var z = db.zones.find(function (q) { return q.id === c.zoneId; }) || {};
+          return Object.assign({ arm: z.arm, area: z.area, total: C.countTotal(c) }, c);
+        }), ['zoneId', 'arm', 'area', 'phase', 'date', 'by'].concat(C.CATEGORIES, ['total'])), 'text/csv');
+        if (k === 'returns') return download('athar-returns-' + stamp + '.csv', C.toCSV(db.returns.map(function (r) {
+          return Object.assign({}, r, { time: new Date(r.at).toISOString() });
+        }), ['code', 'bags', 'kg', 'extra', 'time']), 'text/csv');
+      };
+    });
+    document.getElementById('imp').onchange = function (ev) {
+      var file = ev.target.files[0]; if (!file) return;
+      file.text().then(function (txt) {
+        var d = JSON.parse(txt);
+        mergeById(db.camps, d.camps, function (c) { return c.code; });
+        // a camp's return totals may be newer on the other device: keep the larger
+        (d.camps || []).forEach(function (c) {
+          var mine = campByCode(c.code);
+          if (c.bagsReturned > mine.bagsReturned) { mine.bagsReturned = c.bagsReturned; mine.kgReturned = c.kgReturned; }
+          mine.departedAt = mine.departedAt || c.departedAt; mine.clearedAt = mine.clearedAt || c.clearedAt;
+        });
+        mergeById(db.returns, d.returns, function (r) { return r.code + r.at; });
+        mergeById(db.zones, d.zones, function (z) { return z.id; });
+        mergeById(db.counts, d.counts, function (c) { return c.zoneId + c.at; });
+        mergeById(db.reports, d.reports, function (r) { return String(r.at) + r.type; });
+        mergeById(db.clears, d.clears, function (r) { return r.code + r.at; });
+        db.seq = Math.max(db.seq, d.seq || 0);
+        save(); flash('Merged ' + file.name + '.'); render();
+      }).catch(function (err) { flash('Could not read that file: ' + err.message, true); render(); });
+    };
+    var set = document.getElementById('set');
+    set.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(set);
+      db.settings.centre = o.lat && o.lon ? { lat: +o.lat, lon: +o.lon } : db.settings.centre;
+      db.settings.deposit = +o.deposit || 0; db.settings.points = o.points;
+      save(); flash('Settings saved.'); render();
+    };
+    document.getElementById('demo').onclick = function () {
+      if (db.camps.length && !confirm('Replace the data on this device with demo data?')) return;
+      db = demoData(); save(); flash('Demo data loaded.'); location.hash = '#/crew';
+    };
+    document.getElementById('wipe').onclick = function () {
+      if (!confirm('Delete every camp, count and sighting on this device? Export first if you need them.')) return;
+      db = blank(); save(); flash('All data deleted.'); render();
+    };
+  };
+
+  // Invented data for demos only. Pilot zones show a drop, control zones do not.
+  function demoData() {
+    var d = blank(); d.demo = true;
+    var t = now(), r = 7;
+    function rand() { r = (r * 16807) % 2147483647; return r / 2147483647; }
+    var zones = [['P1', 'pilot', -600, 400], ['P2', 'pilot', -200, 700], ['P3', 'pilot', 300, 500], ['P4', 'pilot', 700, 200],
+      ['C1', 'control', -700, -500], ['C2', 'control', -100, -700], ['C3', 'control', 500, -400], ['C4', 'control', 900, -100]];
+    zones.forEach(function (z) { d.zones.push({ id: z[0], arm: z[1], side: 50, area: 2500, x: z[2], y: z[3] }); });
+    d.zones.forEach(function (z) {
+      var base = 25 + Math.round(rand() * 20);
+      [0, 1].forEach(function (k) {
+        var c = { zoneId: z.id, phase: 'baseline', date: '2026-12-1' + (2 + k), by: 'DM', at: t - (10 - k) * 24 * C.HOUR };
+        var f = z.arm === 'pilot' ? 0.35 + rand() * 0.15 : 0.9 + rand() * 0.25;
+        var a = { zoneId: z.id, phase: 'after', date: '2026-12-2' + (8 + k), by: 'DM', at: t - (2 - k) * 24 * C.HOUR };
+        var split = [0.4, 0.25, 0.1, 0.2, 0.05];
+        C.CATEGORIES.forEach(function (cat, i) {
+          c[cat] = Math.round(base * split[i] * (0.85 + rand() * 0.3));
+          a[cat] = Math.round(base * split[i] * f * (0.85 + rand() * 0.3));
+        });
+        d.counts.push(c, a);
+      });
+    });
+    var names = ['Al Mansoori', 'Al Mazrouei', 'Al Hameli', 'Al Falahi', 'Al Qubaisi', 'Al Romaithi', 'Al Suwaidi', 'Al Neyadi', 'Al Dhaheri', 'Al Ketbi', 'Bin Hamoodah', 'Al Marar'];
+    d.zones.filter(function (z) { return z.arm === 'pilot'; }).forEach(function (z) {
+      for (var i = 0; i < 9; i++) {
+        var issued = 2 + Math.floor(rand() * 3), roll = rand();
+        var ci = t - (40 + rand() * 60) * C.HOUR;
+        var camp = {
+          code: C.campCode(d.seq++), name: names[Math.floor(rand() * names.length)] + ' camp', phone: '', zone: z.id,
+          tents: 1 + Math.floor(rand() * 3), people: 4 + Math.floor(rand() * 10), bagsIssued: issued, bagsReturned: 0, kgReturned: 0,
+          deposit: 20, nearGrazing: rand() < 0.25,
+          x: Math.round(z.x + (rand() - 0.5) * 260), y: Math.round(z.y + (rand() - 0.5) * 260), lat: null, lon: null,
+          checkedInAt: ci, expectedDeparture: ci + (24 + rand() * 48) * C.HOUR
+        };
+        if (roll < 0.55) { camp.departedAt = t - rand() * 30 * C.HOUR; camp.bagsReturned = issued; camp.kgReturned = +(issued * (1.2 + rand())).toFixed(1); }
+        else if (roll < 0.68) { camp.departedAt = t - rand() * 12 * C.HOUR; camp.bagsReturned = 1; camp.kgReturned = 1.4; }
+        else if (roll < 0.8) { camp.departedAt = t - (2 + rand() * 14) * C.HOUR; }
+        else { camp.expectedDeparture = t + (6 + rand() * 40) * C.HOUR; }
+        if (camp.bagsReturned) d.returns.push({ code: camp.code, bags: camp.bagsReturned, kg: camp.kgReturned, extra: 0, at: camp.departedAt });
+        d.camps.push(camp);
+      }
+    });
+    d.reports.push({ type: 'bags', count: 6, who: 'camel owner', animal: true, note: 'herd grazing next to it', x: 900, y: -300, at: t - 5 * C.HOUR });
+    d.reports.push({ type: 'rope', count: 2, who: 'ranger', animal: false, note: 'tangled in a ghaf shrub', x: 200, y: -200, at: t - 20 * C.HOUR });
+    return d;
+  }
+
+  // ---------- router ----------
+  function render() {
+    var parts = (location.hash.replace(/^#\/?/, '') || 'checkin').split('/');
+    var name = parts[0], arg = decodeURIComponent(parts[1] || '');
+    var r = routes[name] || routes.checkin;
+    view.innerHTML = r(arg);
+    if (r.bind) r.bind(arg);
+    document.querySelectorAll('#nav a').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#/' + (name === 'tag' ? 'checkin' : name));
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+  function net() { document.getElementById('net').textContent = navigator.onLine ? '' : '· Offline now: keep working, nothing is lost.'; }
+  window.addEventListener('online', net); window.addEventListener('offline', net);
+  net();
+  render();
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
+})();
