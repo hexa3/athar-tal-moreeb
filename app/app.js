@@ -4,7 +4,7 @@
   var C = window.AtharCore;
   var KEY = 'athar.v1';
   var view = document.getElementById('view');
-  var flashMsg = null;
+  var flashMsg = null, cheer = null;
 
   // ---------- storage ----------
   function blank() {
@@ -66,6 +66,51 @@
   function demoBanner() {
     return db.demo ? '<div class="note noprint" style="margin-bottom:12px"><b>Demo data.</b> These camps and counts are invented to show how the tool works. Clear them in Data before the pilot.</div>' : '';
   }
+  // ---------- cartoons and the AI assistant ----------
+  var TOON = window.Toons;
+  function toonNote(svg, html, cls) { return '<div class="toon-note ' + (cls || '') + '">' + svg + '<div class="bubble">' + html + '</div></div>'; }
+  function aiSettings() { return window.AI.getSettings(localStorage); }
+  function assistHTML(id, title, hint, opts) {
+    opts = opts || {};
+    var on = window.AI.ready(aiSettings());
+    return '<div class="assist card noprint" id="' + id + '"><div class="assist-head">' + TOON.camel({ head: true }) +
+      '<div><b>' + title + '</b><span class="muted small">' + hint + '</span></div><span class="ai-badge">AI</span></div>' +
+      (on ? (opts.placeholder ? '<textarea rows="3" dir="auto" placeholder="' + e(opts.placeholder) + '"></textarea>' : '') +
+        '<div class="row"><button type="button" class="ai-go">' + opts.button + '</button><span class="ai-status muted small" role="status"></span></div>'
+        : '<p class="muted small" style="margin:0">The AI assistant is off on this phone. <a href="#/data">Turn it on in Data</a>. Everything else works without it.</p>') +
+      '<div class="ai-out"></div></div>';
+  }
+  // run(text) returns a promise of { data } or { error }; show(data, out) renders the result
+  function bindAssist(id, run, show) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    var go = box.querySelector('.ai-go'), st = box.querySelector('.ai-status'), out = box.querySelector('.ai-out'), ta = box.querySelector('textarea');
+    if (!go) return;
+    go.onclick = function () {
+      var text = ta ? ta.value.trim() : '';
+      if (ta && !text) { st.textContent = 'Type or paste the message first.'; return; }
+      go.disabled = true; box.classList.add('busy'); st.innerHTML = 'Reading<span class="dots"><i>.</i><i>.</i><i>.</i></span>'; out.innerHTML = '';
+      run(text).then(function (r) {
+        go.disabled = false; box.classList.remove('busy');
+        if (r.error) { st.textContent = ''; out.innerHTML = '<div class="flash err">' + e(r.error) + '</div>'; return; }
+        st.textContent = 'Done. Please check it before you use it.';
+        show(r.data, out);
+      });
+    };
+  }
+  function shareButtons(text) {
+    return '<div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">Share on WhatsApp</a>' +
+      '<button type="button" class="small ghost" data-copy="' + e(text) + '">Copy</button></div>';
+  }
+  function bindCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-copy');
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select and copy the text'; });
+      };
+    });
+  }
+
   function download(name, text, type) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
@@ -177,6 +222,7 @@
       '<li>Tie bags shut and keep them weighted in camp. Wind empties open bags.</li>' +
       '<li>When you leave, bring the bags to: ' + e(db.settings.points) + '.</li>' +
       '<li>Show this code. Get your AED ' + e(c.deposit) + ' back and a festival raffle ticket.</li></ol>' +
+      '<div class="tag-toon">' + TOON.camel({ prop: 'heart' }) + '<span>Shukran from the camels of Tal Moreeb!<br><span lang="ar">شكراً من إبل تل مرعب</span></span></div>' +
       '<p class="muted" style="font-size:12px">Plastic kills camels: about 1 in 100 camel deaths in the UAE (Eriksen, Wernery et al., J. Arid Environments, 2021). Bags left here reach a stomach, not a bin.</p>' +
       '</div>';
   };
@@ -202,7 +248,10 @@
         '</div><label><input type="checkbox" name="leaving" checked> Camp is leaving now</label>' +
         '<div class="row"><button>Record return</button><a class="btn ghost" href="#/return">Cancel</a></div></form></div>';
     }
-    return demoBanner() + flashHTML() + '<h1>Bag return</h1>' +
+    var party = '';
+    if (cheer && flashMsg) { party = toonNote(TOON.camel({ prop: 'heart' }), '<b>' + e(flashMsg.msg) + '</b> The camels say shukran!', 'cheer'); flashMsg = null; }
+    cheer = null;
+    return demoBanner() + party + flashHTML() + '<h1>Bag return</h1>' +
       '<p class="muted">At the collection point. Typing mistakes are caught: every code carries a check symbol.</p>' + body +
       (log ? '<h2>Recent returns</h2><div class="card"><table><tr><th>Camp</th><th class="num">Bags</th><th class="num">kg</th><th>Time</th></tr>' + log + '</table></div>' : '');
   };
@@ -225,6 +274,7 @@
       db.returns.push({ code: c.code, bags: bags, kg: kg, extra: +o.extra || 0, at: t });
       save();
       var st = C.campStatus(c, t);
+      if (st === 'returned') cheer = c.code;
       flash(st === 'returned'
         ? c.code + ': all bags back. Refund AED ' + c.deposit + ' and give a raffle ticket.'
         : c.code + ': ' + (c.bagsIssued - c.bagsReturned) + ' bag(s) still out. Crew will be alerted when the camp leaves.');
@@ -345,8 +395,37 @@
       (wind.source ? '<span class="muted small" style="flex-basis:100%">' + e(wind.source) + '</span>' : '') + '</form>' +
       mapSVG() +
       '<h2>Priority list</h2><div class="card">' + (rows ? '<table><tr><th class="num">#</th><th>Camp</th><th>Status</th><th class="num">Bags out</th><th>Left</th><th>Where</th><th class="num">Risk</th><th></th></tr>' + rows + '</table>'
-        : '<span class="muted">No camp has left bags unaccounted for. Good.</span>') + '</div>';
+        : toonNote(TOON.camel({ prop: 'heart' }), 'No camp has left bags unaccounted for. The dunes are clean!')) + '</div>' +
+      (rows ? assistHTML('brief', 'Crew briefing', 'Najma turns the top of this list into a short WhatsApp message for the crew, in English and Arabic.', { button: 'Write the briefing' }) : '');
   };
+  function crewFacts() {
+    var t = now(), wind = db.settings.wind;
+    var top = db.camps.map(function (c) { return { c: c, risk: C.riskScore(c, t, wind) }; })
+      .filter(function (q) { return q.risk > 0; }).sort(function (a, b) { return b.risk - a.risk; }).slice(0, 8);
+    return {
+      wind: { from: compassName(wind.from), speed_kmh: wind.speed },
+      stops: top.map(function (q, i) {
+        var c = q.c, left = c.departedAt || c.expectedDeparture;
+        var d = C.driftOffset(wind, Math.max(1, (t - left) / C.HOUR));
+        return {
+          rank: i + 1, camp: c.code, name: c.name, status: C.campStatus(c, t), bags_out: c.bagsIssued - c.bagsReturned,
+          hours_since_left: Math.round((t - left) / C.HOUR), near_camel_grazing: !!c.nearGrazing,
+          location: c.x != null ? c.x + ' m east, ' + c.y + ' m north of festival centre' : 'unknown',
+          search_downwind: c.x != null ? Math.round(Math.hypot(d.dx, d.dy)) + ' m to the ' + compassName(Math.atan2(d.dx, d.dy) * 180 / Math.PI + 360) : ''
+        };
+      }),
+      sightings_last_24h: db.reports.filter(function (r) { return t - r.at < 24 * C.HOUR; }).map(function (r) {
+        return { what: r.type, count: r.count, animals_present: r.animal, where: r.x != null ? r.x + ' m east, ' + r.y + ' m north' : '', note: r.note };
+      })
+    };
+  }
+  var BRIEF_SYSTEM = 'You write dispatch messages for a volunteer clean-up crew at Tal Moreeb during Liwa International Festival (UAE). ' +
+    'Plastic left by campers blows into the desert and is eaten by grazing camels. You get the priority list as JSON. ' +
+    'Write a WhatsApp message for the crew: a one-line opener with the wind, then the stops as a numbered list in exactly the given order ' +
+    '(never reorder or add stops), each with camp code, bags out, where to search downwind, and a few words on why it matters (camels nearby, long time out). ' +
+    'Mention sightings with animals present at the end. Under 130 words, plain text, no markdown headings, at most two emoji. ' +
+    'Give the same message in English (en) and in clear, friendly Arabic suitable for the UAE (ar). Keep camp codes, numbers and directions exactly as given.';
+  var BRIEF_SCHEMA = { type: 'object', properties: { en: { type: 'string' }, ar: { type: 'string' } }, required: ['en', 'ar'], additionalProperties: false };
   routes.crew.bind = function () {
     var w = document.getElementById('wind');
     w.onsubmit = function (ev) { ev.preventDefault(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0, source: 'Entered by hand ' + fmtTime(now()) }; save(); render(); };
@@ -366,6 +445,13 @@
       if (c) return fetchAt(c.lat, c.lon);
       locate(function (pos, err) { if (!pos) { flash('Need a location for live wind: ' + err, true); return render(); } fetchAt(pos.lat, pos.lon); });
     };
+    bindAssist('brief', function () {
+      return window.AI.ask({ system: BRIEF_SYSTEM, schema: BRIEF_SCHEMA, user: JSON.stringify(crewFacts()) }, aiSettings());
+    }, function (d, out) {
+      out.innerHTML = '<div class="grid2"><div><h3>English</h3><pre class="msg" dir="auto">' + e(d.en) + '</pre>' + shareButtons(d.en) + '</div>' +
+        '<div><h3 lang="ar">بالعربية</h3><pre class="msg" dir="rtl" lang="ar">' + e(d.ar) + '</pre>' + shareButtons(d.ar) + '</div></div>';
+      bindCopy(out);
+    });
     view.querySelectorAll('[data-clear]').forEach(function (b) {
       b.onclick = function () {
         var c = campByCode(b.getAttribute('data-clear'));
@@ -469,8 +555,10 @@
         '</td><td>' + (r.x != null ? r.x + ' E, ' + r.y + ' N' : '') + '</td><td>' + e(r.note) + '</td></tr>';
     }).join('');
     return demoBanner() + flashHTML() + '<h1>Plastic sightings</h1>' +
-      '<p class="muted">For camel owners, rangers and anyone who sees plastic away from camps. Sightings appear on the crew map.</p>' +
-      '<form class="card" id="rep"><div class="grid">' +
+      toonNote(TOON.camel({ mood: 'worried', prop: 'bag' }), '<b>Seen plastic out in the dunes?</b> Tell the crew where. Camel owners, rangers and visitors all welcome. Sightings appear on the crew map.') +
+      assistHTML('sightAI', 'Say it in your own words', 'Arabic or English, typed or pasted from WhatsApp. Najma fills in the form below; you check it and press Send.',
+        { button: 'Fill the form for me', placeholder: 'e.g. شفت أكياس كثيرة عند السياج غرب المواقف والبوش ترعى جنبها' }) +
+      '<form class="card" id="rep"><input type="hidden" name="raw"><div class="grid">' +
       '<label>What<select name="type"><option>bags</option><option>bottles</option><option>rope</option><option>food packaging</option><option>mixed</option></select></label>' +
       '<label>Roughly how many<input name="count" type="number" min="1" value="1"></label>' +
       '<label>Reported by<select name="who"><option>camel owner</option><option>ranger</option><option>volunteer</option><option>visitor</option></select></label>' +
@@ -479,13 +567,43 @@
       '<button style="margin-top:10px">Send sighting</button></form>' +
       (list ? '<div class="card"><table><tr><th>When</th><th>What</th><th class="num">#</th><th>Animal</th><th>By</th><th>Where</th><th>Note</th></tr>' + list + '</table></div>' : '');
   };
+  var SIGHT_SYSTEM = 'You read plastic sighting reports from the desert around Tal Moreeb, Liwa, in the UAE. They come from camel owners, rangers, ' +
+    'volunteers and visitors, in Arabic (often Gulf dialect), English or a mix, sometimes pasted from WhatsApp. Fill the sighting form. ' +
+    'type: the main kind of plastic, or "mixed" if several kinds. count: best estimate of how many items (1 if unclear). ' +
+    'who: the reporter\'s role only if the text says or clearly implies it, else "not stated". ' +
+    'animal: true only if camels or other animals are at, next to or eating the plastic. ' +
+    'note: one short English sentence for the crew: where it is (landmarks, directions, distances, place names transliterated) and anything else useful. ' +
+    'translation: an English translation of the whole message if it is not in English, else an empty string. ' +
+    'missing: what the crew would still need to know to find it (for example "exact location"), or an empty string. Never invent details.';
+  var SIGHT_SCHEMA = {
+    type: 'object', additionalProperties: false, required: ['type', 'count', 'who', 'animal', 'note', 'translation', 'missing'],
+    properties: {
+      type: { type: 'string', enum: ['bags', 'bottles', 'rope', 'food packaging', 'mixed'] },
+      count: { type: 'integer' },
+      who: { type: 'string', enum: ['camel owner', 'ranger', 'volunteer', 'visitor', 'not stated'] },
+      animal: { type: 'boolean' }, note: { type: 'string' }, translation: { type: 'string' }, missing: { type: 'string' }
+    }
+  };
   routes.report.bind = function () {
     var f = document.getElementById('rep');
     bindGps(f);
+    bindAssist('sightAI', function (text) {
+      f.querySelector('[name=raw]').value = text;
+      return window.AI.ask({ system: SIGHT_SYSTEM, schema: SIGHT_SCHEMA, user: text }, aiSettings());
+    }, function (d, out) {
+      f.querySelector('[name=type]').value = d.type;
+      f.querySelector('[name=count]').value = Math.max(1, d.count | 0);
+      if (d.who !== 'not stated') f.querySelector('[name=who]').value = d.who;
+      f.querySelector('[name=animal]').checked = !!d.animal;
+      f.querySelector('[name=note]').value = d.note;
+      f.classList.add('filled');
+      out.innerHTML = (d.translation ? '<p class="small"><b>In English:</b> ' + e(d.translation) + '</p>' : '') +
+        (d.missing ? '<div class="note slim">Still needed: ' + e(d.missing) + '. Ask the reporter, or add a GPS point below.</div>' : '');
+    });
     f.onsubmit = function (ev) {
       ev.preventDefault();
       var o = form(f);
-      db.reports.push({ type: o.type, count: +o.count || 1, who: o.who, animal: !!o.animal, note: o.note, x: o.x === '' ? null : +o.x, y: o.y === '' ? null : +o.y, lat: o.lat ? +o.lat : null, lon: o.lon ? +o.lon : null, at: now() });
+      db.reports.push({ type: o.type, count: +o.count || 1, who: o.who, animal: !!o.animal, note: o.note, raw: o.raw || undefined, x: o.x === '' ? null : +o.x, y: o.y === '' ? null : +o.y, lat: o.lat ? +o.lat : null, lon: o.lon ? +o.lon : null, at: now() });
       save(); flash('Sighting saved. Thank you.'); render();
     };
   };
@@ -559,7 +677,7 @@
 
   function emptyNote() {
     if (db.camps.length || db.counts.length) return '';
-    return '<div class="note noprint" style="margin-bottom:12px">No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see camps, the crew map and the survey result (invented data, labelled as demo).</div>';
+    return toonNote(TOON.camel({ prop: 'heart' }), '<b>Marhaba! I am Najma.</b> No data on this phone yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see camps, the crew map and the survey result (invented data, labelled as demo).', 'noprint');
   }
 
   // ---------- data ----------
@@ -574,13 +692,34 @@
       '<label>Festival centre longitude<input name="lon" value="' + (c ? c.lon : '') + '"></label>' +
       '<label>Deposit (AED)<input name="deposit" type="number" value="' + e(db.settings.deposit) + '"></label>' +
       '</div><label>Return points (shown on tags)<input name="points" value="' + e(db.settings.points) + '"></label><button>Save settings</button></form>' +
+      aiSettingsHTML() +
       '<div class="card"><h2 style="margin-top:0">Demo and reset</h2><div class="row"><button class="ghost" id="demo">Load demo data</button><button class="danger" id="wipe">Delete all data on this device</button></div></div>';
   };
+  function aiSettingsHTML() {
+    var a = aiSettings();
+    return '<form class="card" id="aiset"><div class="assist-head">' + TOON.camel({ head: true }) + '<div><h2 style="margin:0">AI assistant</h2>' +
+      '<span class="muted small">Najma reads free-text sightings (Arabic or English) and writes crew briefings. A person checks every answer before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Athar does not.</span></div></div>' +
+      '<div class="grid" style="grid-template-columns:1fr"><label>Anthropic API key<input name="key" type="password" autocomplete="off" placeholder="sk-ant-…" value="' + e(a.key) + '"></label>' +
+      '<label>or team proxy URL<input name="proxy" type="url" placeholder="https://athar-ai.example.workers.dev" value="' + e(a.proxy) + '"></label></div>' +
+      '<p class="muted small">The key stays on this phone and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).</p>' +
+      '<div class="row"><button>Save</button><button type="button" class="ghost" id="aitest">Test the connection</button><span class="muted small" id="aimsg" role="status"></span></div></form>';
+  }
+  function bindAiSettings() {
+    var f = document.getElementById('aiset');
+    f.onsubmit = function (ev) { ev.preventDefault(); window.AI.setSettings(localStorage, form(f)); flash(window.AI.ready(aiSettings()) ? 'AI assistant is on for this phone.' : 'AI assistant is off.'); render(); };
+    document.getElementById('aitest').onclick = function () {
+      var m = document.getElementById('aimsg'), o = form(f);
+      m.textContent = 'Testing…';
+      window.AI.ask({ system: 'Answer with ok set to true.', user: 'Connection test.', schema: { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'], additionalProperties: false } }, { key: o.key.trim(), proxy: o.proxy.trim() })
+        .then(function (r) { m.textContent = r.error ? r.error : 'Connected. Press Save to keep it.'; });
+    };
+  }
   function mergeById(target, incoming, keyFn) {
     var seen = new Set(target.map(keyFn));
     (incoming || []).forEach(function (r) { if (!seen.has(keyFn(r))) { target.push(r); seen.add(keyFn(r)); } });
   }
   routes.data.bind = function () {
+    bindAiSettings();
     view.querySelectorAll('[data-x]').forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-x'), stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');

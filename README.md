@@ -68,6 +68,17 @@ Full method: [docs/pilot-protocol.md](docs/pilot-protocol.md).
 - **No accounts.** Each volunteer's phone keeps its records. At the end of a shift, export JSON and merge it on the coordinator's device (**Data → Import / merge**). CSV exports go straight into a spreadsheet.
 - **Minimal personal data.** A phone number is optional and only used for a departure reminder.
 
+## AI assistant (optional)
+
+Najma the camel, Athar's assistant, uses Claude (Anthropic) for two jobs:
+
+- **Sightings in your own words.** A camel owner types or pastes a WhatsApp message in Arabic or English ("شفت أكياس كثيرة عند السياج…"). The assistant fills in the sighting form, translates the message and lists what the crew still needs to know. The person checks the form and presses Send.
+- **Crew briefing.** It turns the top of the priority list, the wind and recent sightings into a short WhatsApp message for the crew, in English and Arabic, without changing the order of the stops.
+
+Answers are constrained to a fixed JSON shape and only ever fill a form or draft a message. Nothing is saved or sent without a person. Without AI the app works exactly as before, including offline.
+
+To turn it on, go to **Data → AI assistant**. Either paste an Anthropic API key, which stays on that phone, or the URL of the team proxy in `proxy/`, which keeps the key on a server. See [proxy/README.md](proxy/README.md).
+
 ## Run it locally
 
 No build step and no runtime dependencies.
@@ -91,9 +102,13 @@ app/index.html       shell and navigation
 app/app.js           screens: check-in, tag, return, crew map, survey, sightings, user tests, evidence report, data
 app/core.js          pure logic: codes, camp status, risk, wind drift, survey analysis and permutation tests
 app/qr.js            QR encoder written for this project
+app/ai.js            optional AI assistant (Claude), schema-constrained answers
+app/toons.js         cartoon cut-outs, inline SVG
+proxy/               optional Cloudflare Worker that keeps the AI key off phones
 app/sw.js            offline cache
 test/core.test.js    unit tests for core.js
-test/ui.test.js      end-to-end tests of the real page
+test/ai.test.js      tests for the AI request and error handling
+test/ui.test.js      end-to-end tests of the real page (AI replies mocked)
 docs/                pilot protocol, user testing guide
 PLAN.md              the plan
 ```
@@ -106,3 +121,4 @@ PLAN.md              the plan
 - Live wind from Open-Meteo, and wind direction picked by compass point.
 - User test log and a one-page evidence report for judges.
 - End-to-end tests of the real page.
+- Pastel paper cut-out design with Najma the camel, and an optional AI assistant for sightings and crew briefings.

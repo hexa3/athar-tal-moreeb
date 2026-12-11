@@ -49,7 +49,7 @@ test('check in a camp, print a tag with a QR code, return the bags by code', { s
   set($('#look'), 'code', code.toLowerCase().replace('-', ' '));
   submit($('#look'));
   submit($('#ret'));
-  assert.match($('.flash').textContent, /all bags back/);
+  assert.match($('.toon-note.cheer').textContent, /all bags back. Refund AED/);
   go('#/return'); set($('#look'), 'code', 'TM-ZZZZ'); submit($('#look'));
   assert.match($('.flash').textContent, /not valid/);
   assert.deepStrictEqual(errors, []);
@@ -102,4 +102,45 @@ test('user tests are logged and survive loading demo data', { skip }, () => {
   go('#/evidence');
   assert.match($('.report').textContent, /1 logged session\(s\)/);
   assert.match($('.report').textContent, /the code is easy to read/);
+});
+
+test('AI assistant fills the sighting form from an Arabic message; a person still presses Send', { skip }, async () => {
+  let req;
+  const fetch = (url, init) => {
+    req = { url, init };
+    const answer = { type: 'bags', count: 12, who: 'camel owner', animal: true, note: 'Many bags at the fence west of the car park, camels grazing next to it.', translation: 'I saw lots of bags by the fence west of the parking, the camels are grazing beside them.', missing: 'exact location' };
+    return Promise.resolve({ status: 200, json: () => Promise.resolve({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(answer) }] }) });
+  };
+  const { w, go, $, $$, submit, errors } = boot({ fetch });
+  go('#/report');
+  assert.match($('#sightAI').textContent, /off on this phone/, 'off until set up');
+  assert.ok($('.toon-note .toon'), 'cartoon camel on the page');
+  w.localStorage.setItem('ai.v1', JSON.stringify({ key: 'sk-test' }));
+  go('#/report');
+  $('#sightAI textarea').value = 'شفت أكياس كثيرة عند السياج غرب المواقف والبوش ترعى جنبها';
+  $('#sightAI .ai-go').click();
+  await new Promise(r => setTimeout(r, 20));
+  assert.strictEqual(req.init.headers['x-api-key'], 'sk-test');
+  assert.match(JSON.parse(req.init.body).messages[0].content, /أكياس/);
+  const f = $('#rep');
+  assert.strictEqual(f.querySelector('[name=type]').value, 'bags');
+  assert.strictEqual(f.querySelector('[name=count]').value, '12');
+  assert.strictEqual(f.querySelector('[name=animal]').checked, true);
+  assert.match($('#sightAI .ai-out').textContent, /Still needed: exact location/);
+  submit(f);
+  assert.match($('.flash').textContent, /Sighting saved/);
+  assert.ok($$('td').some(td => /fence west/.test(td.textContent)));
+  assert.deepStrictEqual(errors, []);
+});
+
+test('crew briefing: AI draft in English and Arabic with share links', { skip }, async () => {
+  const fetch = () => Promise.resolve({ status: 200, json: () => Promise.resolve({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ en: '1. TM-AAAA bags out', ar: '١. المخيم' }) }] }) });
+  const { w, go, $, errors } = boot({ fetch });
+  w.localStorage.setItem('ai.v1', JSON.stringify({ proxy: 'https://proxy.example/ai' }));
+  go('#/crew'); $('#loadDemo').click(); go('#/crew');
+  $('#brief .ai-go').click();
+  await new Promise(r => setTimeout(r, 20));
+  assert.match($('#brief .ai-out').textContent, /TM-AAAA/);
+  assert.ok($('#brief .ai-out a[href^="https://wa.me/?text="]'));
+  assert.deepStrictEqual(errors, []);
 });
