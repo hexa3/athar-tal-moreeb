@@ -6,5 +6,8 @@
   "scripts": {
     "test": "node --test",
     "start": "cd app && python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
   }
 }

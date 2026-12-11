@@ -58,3 +58,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   body { background: #fff; }
   main { padding: 0; }
 }
+.headline { font-size: 19px; margin: 0 0 6px; }
+.tagqr svg { width: 150px; height: 150px; display: block; margin: 6px auto; }
+.small { font-size: 12px; }

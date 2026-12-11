@@ -9,7 +9,7 @@
   // ---------- storage ----------
   function blank() {
     return {
-      seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [],
+      seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [], tests: [],
       settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, points: 'Gate A collection tent; Liwa Village bins' },
       demo: false
     };
@@ -41,6 +41,15 @@
   }
   function pill(st) { return '<span class="pill s-' + st + '">' + st + '</span>'; }
   function num(v, d) { return isFinite(v) ? Number(v).toFixed(d == null ? 1 : d) : '—'; }
+  var COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  function compassName(deg) { return COMPASS[Math.round(((deg % 360) + 360) % 360 / 45) % 8]; }
+  function compassOptions(sel) {
+    var near = Math.round(sel / 45) % 8, out = '';
+    var names = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west (shamal)' };
+    COMPASS.forEach(function (k, i) { out += '<option value="' + (i * 45) + '"' + (i === near && sel % 45 === 0 ? ' selected' : '') + '>' + names[k] + '</option>'; });
+    if (sel % 45 !== 0) out += '<option value="' + sel + '" selected>' + sel + '° (' + compassName(sel) + ')</option>';
+    return out;
+  }
   function form(el) {
     var o = {};
     new FormData(el).forEach(function (v, k) { o[k] = v; });
@@ -108,7 +117,7 @@
       return '<tr><td><a href="#/tag/' + e(c.code) + '">' + e(c.code) + '</a></td><td>' + e(c.name) + '</td><td>' +
         pill(C.campStatus(c, now())) + '</td><td class="num">' + c.bagsIssued + '</td><td>' + fmtTime(c.checkedInAt) + '</td></tr>';
     }).join('');
-    return demoBanner() + flashHTML() +
+    return demoBanner() + emptyNote() + flashHTML() +
       '<h1>Camp check-in</h1>' +
       '<p class="muted">For the volunteer at the camping gate or walking the camp rows. Each camp gets a code, numbered bags and a tag. The code links the camp to whatever it leaves behind.</p>' +
       '<form class="card" id="f">' +
@@ -160,6 +169,8 @@
       '<div class="muted">Liwa International Festival · Tal Moreeb</div>' +
       '<div class="ar" lang="ar" dir="rtl">رمز المخيم</div>' +
       '<div class="code">' + e(c.code) + '</div>' +
+      '<div class="tagqr">' + window.QR.svg(location.href.split('#')[0] + '#/return/' + c.code) + '</div>' +
+      '<div class="small">Collection point volunteers scan this to log your bags · <span lang="ar">يمسحه المتطوع عند تسليم الأكياس</span></div>' +
       '<div><b>' + e(c.name) + '</b> · ' + c.bagsIssued + ' bags</div>' +
       '<p class="ar" lang="ar" dir="rtl">عند المغادرة، أعيدوا الأكياس إلى نقطة الجمع واستردوا التأمين. حافظوا على الصحراء وعلى الإبل.</p>' +
       '<ol><li>Write <b>' + e(c.code) + '</b> on every bag (marker provided).</li>' +
@@ -305,22 +316,40 @@
         '</td><td>' + (c.x != null ? c.x + ' E, ' + c.y + ' N<br><span class="muted">search ' + dist + ' m downwind</span>' : '<span class="muted">no location</span>') +
         '</td><td class="num"><b>' + q.risk + '</b></td><td><button class="small" data-clear="' + e(c.code) + '">Cleared</button></td></tr>';
     }).join('');
-    return demoBanner() + flashHTML() + '<h1>Crew dispatch</h1>' +
+    return demoBanner() + emptyNote() + flashHTML() + '<h1>Crew dispatch</h1>' +
       '<p class="muted">Camps that left without returning their bags, ranked by bags still out, hours since departure, wind and nearness to camels. Go to the top of the list first, before wind spreads it.</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + s.camps + '</b><span>camps registered</span></div>' +
       '<div class="stat"><b>' + Math.round(s.returnRate * 100) + '%</b><span>bags returned (' + s.bagsReturned + '/' + s.bagsIssued + ')</span></div>' +
       '<div class="stat"><b>' + num(s.kgReturned, 0) + ' kg</b><span>waste back for disposal</span></div>' +
       '<div class="stat"><b>' + queue.length + '</b><span>sites to check</span></div></div>' +
-      '<form class="card row" id="wind"><label style="flex:1">Wind from (degrees)<input name="from" type="number" min="0" max="359" value="' + wind.from + '"></label>' +
-      '<label style="flex:1">Wind speed (km/h)<input name="speed" type="number" min="0" value="' + wind.speed + '"></label><button>Update wind</button></form>' +
+      '<form class="card row" id="wind"><label style="flex:1">Wind from<select name="from">' + compassOptions(wind.from) + '</select></label>' +
+      '<label style="flex:1">Wind speed (km/h)<input name="speed" type="number" min="0" value="' + wind.speed + '"></label><button>Update wind</button>' +
+      '<button type="button" class="ghost" id="live">Get live wind</button>' +
+      (wind.source ? '<span class="muted small" style="flex-basis:100%">' + e(wind.source) + '</span>' : '') + '</form>' +
       mapSVG() +
       '<h2>Priority list</h2><div class="card">' + (rows ? '<table><tr><th class="num">#</th><th>Camp</th><th>Status</th><th class="num">Bags out</th><th>Left</th><th>Where</th><th class="num">Risk</th><th></th></tr>' + rows + '</table>'
         : '<span class="muted">No camp has left bags unaccounted for. Good.</span>') + '</div>';
   };
   routes.crew.bind = function () {
     var w = document.getElementById('wind');
-    w.onsubmit = function (ev) { ev.preventDefault(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0 }; save(); render(); };
+    w.onsubmit = function (ev) { ev.preventDefault(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0, source: 'Entered by hand ' + fmtTime(now()) }; save(); render(); };
+    document.getElementById('live').onclick = function () {
+      var b = this; b.textContent = 'Fetching…';
+      function fetchAt(lat, lon) {
+        // Open-Meteo: free weather API, no key. Only the coordinates are sent.
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) + '&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh')
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) {
+            db.settings.wind = { from: Math.round(j.current.wind_direction_10m) % 360, speed: Math.round(j.current.wind_speed_10m), source: 'Live from Open-Meteo, ' + fmtTime(now()) };
+            save(); flash('Wind updated: ' + db.settings.wind.speed + ' km/h from ' + compassName(db.settings.wind.from) + '.'); render();
+          })
+          .catch(function (err) { flash('Could not get live wind (' + err.message + '). Enter it by hand.', true); render(); });
+      }
+      var c = db.settings.centre;
+      if (c) return fetchAt(c.lat, c.lon);
+      locate(function (pos, err) { if (!pos) { flash('Need a location for live wind: ' + err, true); return render(); } fetchAt(pos.lat, pos.lon); });
+    };
     view.querySelectorAll('[data-clear]').forEach(function (b) {
       b.onclick = function () {
         var c = campByCode(b.getAttribute('data-clear'));
@@ -343,22 +372,18 @@
       return '<tr><td><b>' + e(r.id) + '</b></td><td><span class="pill a-' + r.arm + '">' + r.arm + '</span></td><td class="num">' + z.side + '×' + z.side + ' m</td><td class="num">' + n +
         '</td><td class="num">' + num(r.baseline) + '</td><td class="num">' + num(r.after) + '</td><td class="num">' + (isFinite(r.pct) ? num(r.pct, 0) + '%' : '—') + '</td></tr>';
     }).join('');
-    var verdict;
-    if (!isFinite(a.did)) verdict = '<span class="muted">Needs at least one pilot and one control zone with both a baseline and an after count.</span>';
-    else verdict = '<p style="font-size:17px">Pilot zones changed by <b>' + num(a.pilotPct, 0) + '%</b>, control zones by <b>' + num(a.controlPct, 0) + '%</b>.</p>' +
-      '<p>Difference-in-differences: <b>' + num(a.did, 2) + '</b> items per 1,000 m² (negative = less litter where Athar ran). ' +
-      'One-sided p = <b>' + num(a.p, 3) + '</b> by ' + e(a.method) + ' over ' + (a.nPilot + a.nControl) + ' zones.</p>' + barChart(a);
+    var verdict = verdictHTML(a);
     var log = db.counts.slice(-8).reverse().map(function (c) {
       return '<tr><td>' + e(c.zoneId) + '</td><td>' + e(c.phase) + '</td><td>' + e(c.date) + '</td><td class="num">' + C.countTotal(c) + '</td><td>' + e(c.by || '') + '</td></tr>';
     }).join('');
-    return demoBanner() + flashHTML() + '<h1>Litter survey</h1>' +
-      '<p class="muted">Fixed zones near camping areas. Count every plastic item visible on a walk through the zone, before the pilot and after camps leave. Pilot zones get Athar bags and tags; control zones get nothing extra. See docs/pilot-protocol.md.</p>' +
-      '<div class="card"><h2 style="margin-top:0">Result</h2>' + verdict + '</div>' +
+    return demoBanner() + emptyNote() + flashHTML() + '<h1>Litter survey</h1>' +
+      '<p class="muted">Fixed 50 × 50 m zones near camping areas. <b>Baseline</b>: count and clear everything already there before launch. <b>After</b>: count and clear the new litter left after each busy weekend. Pilot zones get Athar bags and tags; control zones get nothing extra. Method: docs/pilot-protocol.md.</p>' +
+      '<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Result</h2><a class="btn" href="#/evidence">Evidence report for judges →</a></div>' + verdict + '</div>' +
       '<div class="card"><table><tr><th>Zone</th><th>Arm</th><th class="num">Size</th><th class="num">Counts</th><th class="num">Baseline /1000m²</th><th class="num">After /1000m²</th><th class="num">Change</th></tr>' +
       (zrows || '<tr><td colspan="7" class="muted">No zones yet.</td></tr>') + '</table></div>' +
       '<h2>Record a count</h2><form class="card" id="cnt"><div class="grid">' +
       '<label>Zone<select name="zoneId" required>' + zoneOpts + '</select></label>' +
-      '<label>Phase<select name="phase"><option value="baseline">baseline (before)</option><option value="after">after</option></select></label>' +
+      '<label>Phase<select name="phase"><option value="baseline">baseline: count and clear before launch</option><option value="after">after: new litter since last clearing</option></select></label>' +
       '<label>Date<input name="date" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
       '<label>Counter initials<input name="by" maxlength="4"></label>' +
       C.CATEGORIES.map(function (k) { return '<label>' + ({ bags: 'Plastic bags', bottles: 'Bottles', rope: 'Rope / twine', food: 'Food packaging', other: 'Other plastic' })[k] + '<input name="' + k + '" type="number" min="0" value="0"></label>'; }).join('') +
@@ -370,21 +395,33 @@
       '<label>Side length (m)<input name="side" type="number" min="10" value="50"></label>' +
       '</div>' + locFields + '<button style="margin-top:10px">Add zone</button></form>';
   };
+  function pctTxt(x) { return isFinite(x) ? Math.round(x * 100) + '%' : '—'; }
+  function verdictHTML(a) {
+    if (!isFinite(a.afterDiff)) return '<span class="muted">Needs at least one pilot and one control zone with an "after" count.</span>';
+    var sig = a.p <= 0.05 ? 'This is unlikely to be chance.' : a.p <= 0.1 ? 'Suggestive, but more zones or weekends would make it firmer.' : 'Not yet distinguishable from chance: more zones or weekends needed.';
+    return '<p class="headline">Pilot zones had <b>' + pctTxt(a.reduction) + ' less</b> new litter than control zones.</p>' +
+      '<p><b>' + num(a.pilotAfter) + '</b> items per 1,000 m² left in pilot zones vs <b>' + num(a.controlAfter) + '</b> in control zones (' + a.nPilot + ' v ' + a.nControl + ' zones). ' +
+      'One-sided p = <b>' + num(a.p, 3) + '</b> by ' + e(a.method) + '; the smallest p this many zones can give is ' + num(a.minP, 3) + '. ' + sig + '</p>' +
+      (isFinite(a.pilotBaseline) && isFinite(a.controlBaseline) ? '<p class="muted">Balance check: before launch, pilot zones held ' + num(a.pilotBaseline) + ' and control zones ' + num(a.controlBaseline) + ' items per 1,000 m².' +
+        (isFinite(a.did) ? ' Measured against each zone\'s own baseline (difference-in-differences): ' + num(a.did, 1) + ' items per 1,000 m², p = ' + num(a.pDid, 3) + '.' : '') + '</p>' : '') +
+      barChart(a);
+  }
   function barChart(a) {
-    var rows = a.rows.filter(function (r) { return r.complete; });
+    var rows = a.rows.filter(function (r) { return isFinite(r.after); })
+      .sort(function (x, y) { return x.arm === y.arm ? (x.id < y.id ? -1 : 1) : (x.arm === 'pilot' ? -1 : 1); });
     var max = 1;
-    rows.forEach(function (r) { max = Math.max(max, r.baseline, r.after); });
-    var bw = 26, gap = 18, H = 160, W = rows.length * (bw * 2 + gap) + 40;
+    rows.forEach(function (r) { max = Math.max(max, isFinite(r.baseline) ? r.baseline : 0, r.after); });
+    var bw = 24, gap = 18, H = 160, W = rows.length * (bw * 2 + gap) + 40;
     var g = rows.map(function (r, i) {
-      var x = 30 + i * (bw * 2 + gap), hb = r.baseline / max * H, ha = r.after / max * H;
+      var x = 30 + i * (bw * 2 + gap), hb = isFinite(r.baseline) ? r.baseline / max * H : 0, ha = r.after / max * H;
       var col = r.arm === 'pilot' ? '#2f7d4f' : '#6b6b6b';
-      return '<rect x="' + x + '" y="' + (H - hb + 10) + '" width="' + bw + '" height="' + hb + '" fill="' + col + '" opacity=".35"/>' +
-        '<rect x="' + (x + bw) + '" y="' + (H - ha + 10) + '" width="' + bw + '" height="' + ha + '" fill="' + col + '"/>' +
+      return '<rect x="' + x + '" y="' + (H - hb + 10) + '" width="' + bw + '" height="' + hb + '" fill="' + col + '" opacity=".3"><title>' + e(r.id) + ' baseline ' + num(r.baseline) + '</title></rect>' +
+        '<rect x="' + (x + bw) + '" y="' + (H - ha + 10) + '" width="' + bw + '" height="' + ha + '" fill="' + col + '"><title>' + e(r.id) + ' after ' + num(r.after) + '</title></rect>' +
         '<text x="' + (x + bw) + '" y="' + (H + 26) + '" font-size="12" text-anchor="middle">' + e(r.id) + '</text>';
     }).join('');
     return '<svg viewBox="0 0 ' + Math.max(W, 200) + ' ' + (H + 34) + '" style="width:100%;max-width:' + Math.max(W, 200) * 1.4 + 'px">' +
       '<line x1="24" y1="' + (H + 10) + '" x2="' + W + '" y2="' + (H + 10) + '" stroke="#2b2118"/>' + g + '</svg>' +
-      '<div class="legend"><span>light bar = baseline, solid = after</span><span><i style="background:#2f7d4f"></i>pilot</span><span><i style="background:#6b6b6b"></i>control</span><span>items per 1,000 m²</span></div>';
+      '<div class="legend"><span>light bar = baseline (before launch), solid = new litter after weekends</span><span><i style="background:#2f7d4f"></i>pilot</span><span><i style="background:#6b6b6b"></i>control</span><span>items per 1,000 m²</span></div>';
   }
   routes.survey.bind = function () {
     var cnt = document.getElementById('cnt'), zone = document.getElementById('zone');
@@ -437,6 +474,78 @@
     };
   };
 
+  // ---------- user tests (Milestone 3: tested with real people) ----------
+  routes.tests = function () {
+    var rows = db.tests.slice().reverse().map(function (t, i) {
+      return '<tr><td>' + fmtTime(t.at) + '</td><td>' + e(t.role) + '</td><td>' + e(t.task) + '</td><td><span class="pill ' + (t.result === 'completed' ? 's-returned' : t.result === 'with help' ? 's-partial' : 's-missing') + '">' + e(t.result) + '</span></td>' +
+        '<td class="num">' + (t.seconds ? t.seconds + ' s' : '') + '</td><td>' + e(t.quote) + '</td><td>' + e(t.change) + '</td><td><button class="small ghost" data-del="' + (db.tests.length - 1 - i) + '">×</button></td></tr>';
+    }).join('');
+    return flashHTML() + '<h1>User tests</h1>' +
+      '<p class="muted">Log every session where a real person uses Athar: a camping family at check-in or return, a gate or collection volunteer, a clean-up crew member, a camel owner. Record the task, whether they managed, what they said and what you changed. This log goes into the evidence report. Only log real sessions.</p>' +
+      '<form class="card" id="tf"><div class="grid">' +
+      '<label>Who (no names needed)<select name="role"><option>camping family</option><option>gate / collection volunteer</option><option>clean-up crew</option><option>camel owner</option><option>festival staff</option><option>other</option></select></label>' +
+      '<label>Task given<select name="task"><option>register a camp and print the tag</option><option>return bags with the code</option><option>find the next site on the crew map</option><option>report a plastic sighting</option><option>record a litter count</option><option>read the camp tag and explain it back</option><option>other</option></select></label>' +
+      '<label>Result<select name="result"><option>completed</option><option>with help</option><option>gave up</option></select></label>' +
+      '<label>Time taken (seconds)<input name="seconds" type="number" min="0"></label></div>' +
+      '<label>What they said (their words)<input name="quote"></label>' +
+      '<label>What we changed because of it<input name="change"></label><button>Add test session</button></form>' +
+      '<div class="card" style="overflow-x:auto">' + (rows ? '<table><tr><th>When</th><th>Who</th><th>Task</th><th>Result</th><th class="num">Time</th><th>They said</th><th>We changed</th><th></th></tr>' + rows + '</table>' : '<span class="muted">No sessions logged yet. Milestone 3 needs at least 2 real people.</span>') + '</div>';
+  };
+  routes.tests.bind = function () {
+    var f = document.getElementById('tf');
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var o = form(f);
+      db.tests.push({ at: now(), role: o.role, task: o.task, result: o.result, seconds: +o.seconds || 0, quote: o.quote.trim(), change: o.change.trim() });
+      save(); flash('Test session logged (' + db.tests.length + ' so far).'); render();
+    };
+    view.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function () { if (confirm('Remove this session?')) { db.tests.splice(+b.getAttribute('data-del'), 1); save(); render(); } };
+    });
+  };
+
+  // ---------- evidence report: one printable page for the judges ----------
+  routes.evidence = function () {
+    var t = now(), a = C.analyse(db.zones, db.counts), s = C.schemeStats(db.camps, t);
+    var items = db.clears.reduce(function (n, c) { return n + c.items; }, 0);
+    var animal = db.reports.filter(function (r) { return r.animal; }).length;
+    var hrs = db.clears.map(function (c) { var camp = campByCode(c.code); var left = camp && (camp.departedAt || camp.expectedDeparture); return left ? (c.at - left) / C.HOUR : NaN; }).filter(isFinite).sort(function (x, y) { return x - y; });
+    var medH = hrs.length ? hrs[Math.floor(hrs.length / 2)] : NaN;
+    var zrows = a.rows.map(function (r) {
+      return '<tr><td>' + e(r.id) + '</td><td>' + r.arm + '</td><td class="num">' + num(r.baseline) + '</td><td class="num">' + num(r.after) + '</td></tr>';
+    }).join('');
+    var trows = db.tests.map(function (x) { return '<tr><td>' + fmtTime(x.at) + '</td><td>' + e(x.role) + '</td><td>' + e(x.task) + '</td><td>' + e(x.result) + '</td><td>' + e(x.quote) + '</td><td>' + e(x.change) + '</td></tr>'; }).join('');
+    var done = db.tests.filter(function (x) { return x.result === 'completed'; }).length;
+    return '<div class="noprint row" style="margin-bottom:12px"><button onclick="print()">Print / save as PDF</button><a class="btn ghost" href="#/survey">Back</a></div>' +
+      (db.demo ? '<div class="note" style="margin-bottom:12px">DEMO DATA. Every number below is invented. Do not submit this report.</div>' : '') +
+      '<article class="report">' +
+      '<header><div class="ar" lang="ar">أثر</div><h1>Athar: evidence report</h1><p>Tatweer Hackathon · Track 1: Environment · generated ' + fmtTime(t) + '</p></header>' +
+      '<h2>What we protect, and what threatens it</h2><p>The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).</p>' +
+      '<h2>What we built</h2><p>Every camp is registered at check-in, gets numbered bags and a tag with a camp code, and pays a refundable deposit. Returning the bags is logged against the code. Camps that leave without returning bags go to a crew map ranked by risk, with the likely wind drift, so crews reach the plastic before it spreads. Camel owners and rangers report sightings on the same map. Works offline.</p>' +
+      '<h2>Evidence that it reduces the harm</h2>' + verdictHTML(a) +
+      '<table><tr><th>Zone</th><th>Arm</th><th class="num">Baseline /1000 m²</th><th class="num">New litter after /1000 m²</th></tr>' + (zrows || '<tr><td colspan="4">No zones yet.</td></tr>') + '</table>' +
+      '<h2>The scheme in numbers</h2><div class="stats">' +
+      '<div class="stat"><b>' + s.camps + '</b><span>camps registered</span></div>' +
+      '<div class="stat"><b>' + Math.round(s.returnRate * 100) + '%</b><span>bags returned (' + s.bagsReturned + ' of ' + s.bagsIssued + ')</span></div>' +
+      '<div class="stat"><b>' + num(s.kgReturned, 0) + ' kg</b><span>waste returned for proper disposal</span></div>' +
+      '<div class="stat"><b>' + db.clears.length + '</b><span>abandoned sites cleared by crews (' + items + ' items)</span></div>' +
+      '<div class="stat"><b>' + (isFinite(medH) ? num(medH, 0) + ' h' : '—') + '</b><span>median time from camp leaving to crew clearing</span></div>' +
+      '<div class="stat"><b>' + db.reports.length + '</b><span>sightings reported (' + animal + ' with animals present)</span></div></div>' +
+      '<h2>Tested with real people</h2><p>' + db.tests.length + ' logged session(s), ' + done + ' completed without help.</p>' +
+      '<table><tr><th>When</th><th>Who</th><th>Task</th><th>Result</th><th>They said</th><th>We changed</th></tr>' + (trows || '<tr><td colspan="6">No sessions logged yet.</td></tr>') + '</table>' +
+      '<h2>How we measured</h2><ul>' +
+      '<li><b>Zones:</b> fixed 50 × 50 m squares next to camping areas, at least 300 m apart, paired by camp density and split into pilot and control by coin toss.</li>' +
+      '<li><b>Counts:</b> walk the zone in 5 m lanes, count every plastic item bigger than a bottle cap, then remove it all. Baseline before launch; after each busy weekend.</li>' +
+      '<li><b>Result:</b> new litter per 1,000 m², pilot vs control, with a one-sided permutation test over every way of choosing the pilot zones. Balance check and difference-in-differences shown alongside.</li>' +
+      '<li><b>Raw data:</b> CSV exports of camps, returns and every count, plus dated photos of each zone.</li></ul>' +
+      '</article>';
+  };
+
+  function emptyNote() {
+    if (db.camps.length || db.counts.length) return '';
+    return '<div class="note noprint" style="margin-bottom:12px">No data on this device yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see camps, the crew map and the survey result (invented data, labelled as demo).</div>';
+  }
+
   // ---------- data ----------
   routes.data = function () {
     var c = db.settings.centre;
@@ -488,6 +597,7 @@
         mergeById(db.counts, d.counts, function (c) { return c.zoneId + c.at; });
         mergeById(db.reports, d.reports, function (r) { return String(r.at) + r.type; });
         mergeById(db.clears, d.clears, function (r) { return r.code + r.at; });
+        mergeById(db.tests, d.tests, function (r) { return String(r.at) + r.task; });
         db.seq = Math.max(db.seq, d.seq || 0);
         save(); flash('Merged ' + file.name + '.'); render();
       }).catch(function (err) { flash('Could not read that file: ' + err.message, true); render(); });
@@ -502,7 +612,7 @@
     };
     document.getElementById('demo').onclick = function () {
       if (db.camps.length && !confirm('Replace the data on this device with demo data?')) return;
-      db = demoData(); save(); flash('Demo data loaded.'); location.hash = '#/crew';
+      var keep = db.tests; db = demoData(); db.tests = keep; save(); flash('Demo data loaded.'); location.hash = '#/crew';
     };
     document.getElementById('wipe').onclick = function () {
       if (!confirm('Delete every camp, count and sighting on this device? Export first if you need them.')) return;
@@ -510,7 +620,7 @@
     };
   };
 
-  // Invented data for demos only. Pilot zones show a drop, control zones do not.
+  // Invented data for demos only. Pilot zones get less new litter than control zones.
   function demoData() {
     var d = blank(); d.demo = true;
     var t = now(), r = 7;
@@ -518,18 +628,19 @@
     var zones = [['P1', 'pilot', -600, 400], ['P2', 'pilot', -200, 700], ['P3', 'pilot', 300, 500], ['P4', 'pilot', 700, 200],
       ['C1', 'control', -700, -500], ['C2', 'control', -100, -700], ['C3', 'control', 500, -400], ['C4', 'control', 900, -100]];
     zones.forEach(function (z) { d.zones.push({ id: z[0], arm: z[1], side: 50, area: 2500, x: z[2], y: z[3] }); });
+    // baseline on 11 Dec: litter already there before launch, counted and cleared.
+    // after on 14 Dec (first weekend) and 17 Dec (midweek): new litter since the last clearing.
+    var split = [0.4, 0.25, 0.1, 0.2, 0.05];
     d.zones.forEach(function (z) {
       var base = 25 + Math.round(rand() * 20);
-      [0, 1].forEach(function (k) {
-        var c = { zoneId: z.id, phase: 'baseline', date: '2026-12-1' + (2 + k), by: 'DM', at: t - (10 - k) * 24 * C.HOUR };
-        var f = z.arm === 'pilot' ? 0.35 + rand() * 0.15 : 0.9 + rand() * 0.25;
-        var a = { zoneId: z.id, phase: 'after', date: '2026-12-2' + (8 + k), by: 'DM', at: t - (2 - k) * 24 * C.HOUR };
-        var split = [0.4, 0.25, 0.1, 0.2, 0.05];
-        C.CATEGORIES.forEach(function (cat, i) {
-          c[cat] = Math.round(base * split[i] * (0.85 + rand() * 0.3));
-          a[cat] = Math.round(base * split[i] * f * (0.85 + rand() * 0.3));
-        });
-        d.counts.push(c, a);
+      var c = { zoneId: z.id, phase: 'baseline', date: '2026-12-11', by: 'DM', at: Date.UTC(2026, 11, 11, 4) };
+      C.CATEGORIES.forEach(function (cat, i) { c[cat] = Math.round(base * 1.6 * split[i] * (0.85 + rand() * 0.3)); });
+      d.counts.push(c);
+      [['2026-12-14', 14], ['2026-12-17', 17]].forEach(function (day) {
+        var f = (z.arm === 'pilot' ? 0.3 + rand() * 0.2 : 0.85 + rand() * 0.3) * (day[1] === 14 ? 0.8 : 0.45);
+        var a = { zoneId: z.id, phase: 'after', date: day[0], by: 'DM', at: Date.UTC(2026, 11, day[1], 4) };
+        C.CATEGORIES.forEach(function (cat, i) { a[cat] = Math.round(base * split[i] * f * (0.85 + rand() * 0.3)); });
+        d.counts.push(a);
       });
     });
     var names = ['Al Mansoori', 'Al Mazrouei', 'Al Hameli', 'Al Falahi', 'Al Qubaisi', 'Al Romaithi', 'Al Suwaidi', 'Al Neyadi', 'Al Dhaheri', 'Al Ketbi', 'Bin Hamoodah', 'Al Marar'];
@@ -564,8 +675,10 @@
     var r = routes[name] || routes.checkin;
     view.innerHTML = r(arg);
     if (r.bind) r.bind(arg);
+    var ld = document.getElementById('loadDemo');
+    if (ld) ld.onclick = function (ev) { ev.preventDefault(); var keep = db.tests; db = demoData(); db.tests = keep; save(); render(); };
     document.querySelectorAll('#nav a').forEach(function (a) {
-      a.classList.toggle('on', a.getAttribute('href') === '#/' + (name === 'tag' ? 'checkin' : name));
+      a.classList.toggle('on', a.getAttribute('href') === '#/' + (name === 'tag' ? 'checkin' : name === 'evidence' ? 'survey' : name));
     });
     window.scrollTo(0, 0);
   }
