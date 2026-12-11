@@ -1,76 +1,108 @@
 # Athar أثر · camp plastic tracker for Tal Moreeb
 
-**Tatweer Hackathon · Track 1: Environment**
+**Tatweer Hackathon · Track 1: Environment · "Protecting Al Dhafra's water and nature"**
 
-Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa International Festival (11 Dec 2026 to 2 Jan 2027). When camps pack up, plastic gets left behind, wind carries it across the dunes, and camels eat it. Plastic causes about 1% of camel deaths in the UAE, with plastic masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., *Journal of Arid Environments*, 2021).
+**Live app:** https://hexa3.github.io/athar-tal-moreeb/app/
 
-Two things make this hard today:
+| What we protect | What threatens it | Evidence that Athar reduces the harm |
+|---|---|---|
+| The desert around Tal Moreeb, and the camels and wildlife that graze it | Plastic bags, bottles, rope and food packaging left at campsites, carried by wind and eaten by camels | Fixed survey zones on the real dunes: new litter in zones running Athar vs zones that are not, with a permutation test. Plus bag return rate, kg returned and abandoned sites cleared. |
+
+Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa International Festival (11 Dec 2026 to 2 Jan 2027). Plastic causes about 1% of camel deaths in the UAE, with plastic masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., *Journal of Arid Environments*, 2021). Two things make it hard to stop:
 
 1. **No camp is linked to the waste it leaves**, so nobody feels responsible for it.
 2. **Clean-up crews arrive late**, after the wind has already spread the plastic.
 
 Athar fixes both.
 
+## Two-minute tour for judges
+
+1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and press **Load demo data** in the yellow box. The data is invented and labelled as demo on every screen.
+2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb.
+3. **Survey**: the pilot vs control result. **Evidence report** is the one-page proof we submit.
+4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.
+
 ## How it works
 
-| Step | Who | What happens in the app |
+| Step | Who | What happens |
 |---|---|---|
-| Check-in | Gate volunteer | Registers the camp (name, size, departure day, GPS) and gets a camp code such as `TM-L2DB`. Prints a tag. The camp gets 3 numbered heavy bags and pays a refundable AED 20 deposit. |
-| Camping | Camp | Writes the code on every bag. The tag explains why, in Arabic and English. |
-| Leaving | Collection point volunteer | Types the code from a bag. Bags and kg returned are recorded, the deposit comes back and the camp gets a festival raffle ticket. |
-| Missed camps | Clean-up crew | Camps that left (or are past their departure time) without returning bags show on the **crew map**, ranked by risk: bags still out × hours since leaving × wind × nearness to camel grazing. An arrow shows where the wind has likely carried the plastic, so crews search in the right place. |
-| Sightings | Camel owners, rangers | Log plastic found in the open desert, flagged if animals were at it. Shows on the crew map. |
-| Proof | Survey team | Counts litter in fixed pilot and control zones before and after. The app computes the result. |
+| Check-in | Gate volunteer | Registers the camp (name, size, departure day, GPS) in about 30 seconds and gets a camp code such as `TM-L2DB`. Prints a tag in Arabic and English with a QR code. The camp gets 3 numbered heavy bags and pays a refundable AED 20 deposit. |
+| Camping | Camp | Writes the code on every bag. The tag explains why. |
+| Leaving | Collection point volunteer | Scans the tag or types the code from a bag. Bags and kg returned are logged, the deposit comes back, and the camp gets a festival raffle ticket. |
+| Missed camps | Clean-up crew | Camps that left without returning bags show on the **crew map**, ranked by bags still out × hours since leaving × wind × nearness to camel grazing. Arrows show the likely wind drift, so crews search in the right place. Wind comes live from Open-Meteo or is entered by hand. |
+| Sightings | Camel owners, rangers | Log plastic found in the open desert, flagged if animals were at it. |
+| Proof | Survey team | Count and clear fixed zones, then count the new litter after each weekend. The app computes the result. |
 
-Codes use 32 unambiguous symbols (no `0/O/1/I`) and a check symbol, so a single mistyped symbol is always caught instead of matching the wrong camp.
+Codes use 32 unambiguous symbols (no `0/O/1/I`) and a check symbol, so a mistyped symbol is always caught instead of matching the wrong camp.
 
-## How we measure it
+## Evidence that it reduces the harm
 
-See [docs/pilot-protocol.md](docs/pilot-protocol.md) for the full method. In short:
+Full method: [docs/pilot-protocol.md](docs/pilot-protocol.md).
 
-- 8 fixed 50 × 50 m zones near camping areas, 4 **pilot** (Athar running) and 4 **control** (nothing extra), assigned by random draw.
-- 2 baseline counts per zone before launch, 2 counts after camps leave, same walking method, 5 litter types.
-- The **Survey** tab shows litter per 1,000 m² per zone, the **difference-in-differences** (pilot change minus control change) and an **exact permutation p-value**. With 8 zones a t-test would be dishonest; shuffling the pilot/control labels across all 70 possible arrangements is not.
-- The **Crew** tab tracks camps enrolled, bag return rate and kg of waste returned.
+- **8 fixed 50 × 50 m zones** next to camping areas, at least 300 m apart, paired by camp density and split into 4 pilot and 4 control by coin toss.
+- **Baseline, Fri 11 Dec:** count and clear everything already there.
+- **After counts, 14 and 17 Dec** (for the final submission) **and 20–21 Dec** (for demo day): count and clear the new litter since the last visit.
+- **Primary result:** new litter per 1,000 m² in pilot vs control zones, and the percentage reduction. Significance comes from an **exact permutation test** over all 70 ways of choosing the pilot zones. With 8 zones, a t-test would overstate the certainty.
+- **Balance check and difference-in-differences** are shown alongside, plus the per-zone numbers.
+- **Scheme measures:** camps enrolled, bag return rate, kg of waste returned, abandoned sites cleared and how fast, sightings with animals present.
+- **Tested with real people:** the **User tests** screen logs every session (who, task, result, quote, what we changed). See [docs/testing-guide.md](docs/testing-guide.md).
 
-Targets: 60+ camps, 70%+ of bags returned, 40%+ less litter in pilot zones than in control zones.
+**Targets:** 60+ camps enrolled, 70%+ of bags returned, 40%+ less new litter in pilot zones than in control zones.
 
-## Run it
+## Schedule
 
-No build step and no dependencies. Open `app/index.html` in a browser, or serve the folder so the offline cache works:
-
-```sh
-cd app && python3 -m http.server 8000
-# open http://localhost:8000 on a phone on the same network
-```
-
-To see it with sample data: **Data → Load demo data**. Demo data is invented and the app labels it on every screen.
-
-Run the tests (Node 18+):
-
-```sh
-npm test
-```
+| Date | Milestone |
+|---|---|
+| Fri 11 Dec | Zones marked, baseline counts, Athar starts in pilot zones |
+| Mon 14 Dec | First after count (first weekend) |
+| Tue 15 Dec | Milestone 3: working core tested with real people |
+| Thu 17 Dec | Second after count |
+| Sat 19 Dec | Final submission: evidence report, CSV data, photos |
+| Sun 20 – Mon 21 Dec | Third after count (second weekend) |
+| Sun 27 Dec | Demo day, Mezaira'a |
 
 ## Built for the dunes
 
-- **Works offline.** A service worker caches the app; data is saved on the phone as it is entered. Signal on the dunes is patchy.
-- **Phones, not laptops.** Large inputs, one task per screen.
+- **Works offline.** A service worker caches the app, and data is saved on the phone as it's entered. Signal on the dunes is patchy.
+- **Phones, not laptops.** Large inputs, one task per screen, printable tags.
 - **No accounts.** Each volunteer's phone keeps its records. At the end of a shift, export JSON and merge it on the coordinator's device (**Data → Import / merge**). CSV exports go straight into a spreadsheet.
 - **Minimal personal data.** A phone number is optional and only used for a departure reminder.
+
+## Run it locally
+
+No build step and no runtime dependencies.
+
+```sh
+cd app && python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Tests (Node 18+). `npm install` adds jsdom, used only by the tests to drive the real page in a simulated browser:
+
+```sh
+npm install
+npm test
+```
 
 ## Files
 
 ```
-app/index.html      shell and navigation
-app/app.js          screens: check-in, tag, return, crew map, survey, sightings, data
-app/core.js         pure logic: codes, camp status, risk, wind drift, survey analysis
-app/sw.js           offline cache
-test/core.test.js   tests for core.js
-docs/               pilot protocol (zones, counting, analysis)
-PLAN.md             plan as submitted for check-in 2
+app/index.html       shell and navigation
+app/app.js           screens: check-in, tag, return, crew map, survey, sightings, user tests, evidence report, data
+app/core.js          pure logic: codes, camp status, risk, wind drift, survey analysis and permutation tests
+app/qr.js            QR encoder written for this project
+app/sw.js            offline cache
+test/core.test.js    unit tests for core.js
+test/ui.test.js      end-to-end tests of the real page
+docs/                pilot protocol, user testing guide
+PLAN.md              the plan
 ```
 
-## Status
+## Changes since check-in 2
 
-Prototype complete. Pilot on the dunes from 11 Dec 2026. Results will be added here.
+- Survey design fits the official dates: clear each zone, then count new litter after each weekend, so results are ready for the 19 Dec submission.
+- Primary result is now new litter, pilot vs control, with a balance check and difference-in-differences alongside.
+- QR code on each camp tag opens the camp on the return screen.
+- Live wind from Open-Meteo, and wind direction picked by compass point.
+- User test log and a one-page evidence report for judges.
+- End-to-end tests of the real page.
