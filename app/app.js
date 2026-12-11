@@ -233,7 +233,7 @@
   };
 
   // ---------- map ----------
-  var COLORS = { active: '#2a6f97', returned: '#2f7d4f', partial: '#c27c0e', missing: '#b3261e', cleared: '#6b6b6b' };
+  var COLORS = { active: '#6aa7cf', returned: '#64b088', partial: '#eeb04b', missing: '#e46f5c', cleared: '#a89e95' };
   function mapSVG(opts) {
     opts = opts || {};
     var wind = db.settings.wind, t = now();
@@ -241,6 +241,12 @@
     db.camps.forEach(function (c) { if (c.x != null) pts.push([c.x, c.y]); });
     db.zones.forEach(function (z) { pts.push([z.x - z.side / 2, z.y - z.side / 2], [z.x + z.side / 2, z.y + z.side / 2]); });
     db.reports.forEach(function (r) { if (r.x != null) pts.push([r.x, r.y]); });
+    db.camps.forEach(function (c) {
+      var st = C.campStatus(c, t);
+      if (c.x == null || (st !== 'missing' && st !== 'partial') || !wind.speed) return;
+      var d = C.driftOffset(wind, Math.max(1, (t - (c.departedAt || c.expectedDeparture || t)) / C.HOUR));
+      pts.push([c.x + d.dx, c.y + d.dy]);
+    });
     if (!pts.length) return '<div class="card muted">Nothing to map yet. Camps, zones and sightings with a location appear here.</div>';
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
@@ -254,14 +260,20 @@
     function Y(y) { return (W - (y - minY) * s).toFixed(1); }
     var g = [];
     var step = span > 4000 ? 1000 : span > 2000 ? 500 : 250;
-    for (var gx = Math.ceil(minX / step) * step; gx < minX + span; gx += step) g.push('<line x1="' + X(gx) + '" y1="0" x2="' + X(gx) + '" y2="' + W + '" stroke="#d6c09c" stroke-width="1"/>');
-    for (var gy = Math.ceil(minY / step) * step; gy < minY + span; gy += step) g.push('<line x1="0" y1="' + Y(gy) + '" x2="' + W + '" y2="' + Y(gy) + '" stroke="#d6c09c" stroke-width="1"/>');
+    for (var gx = Math.ceil(minX / step) * step; gx < minX + span; gx += step) g.push('<line x1="' + X(gx) + '" y1="0" x2="' + X(gx) + '" y2="' + W + '" stroke="#ecd0a6" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>');
+    for (var gy = Math.ceil(minY / step) * step; gy < minY + span; gy += step) g.push('<line x1="0" y1="' + Y(gy) + '" x2="' + W + '" y2="' + Y(gy) + '" stroke="#ecd0a6" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>');
     db.zones.forEach(function (z) {
-      var col = z.arm === 'pilot' ? '#2f7d4f' : '#555';
-      g.push('<rect x="' + X(z.x - z.side / 2) + '" y="' + Y(z.y + z.side / 2) + '" width="' + (z.side * s).toFixed(1) + '" height="' + (z.side * s).toFixed(1) +
-        '" fill="' + col + '" fill-opacity=".08" stroke="' + col + '" stroke-dasharray="' + (z.arm === 'pilot' ? '0' : '6 4') + '" stroke-width="2"/>');
-      g.push('<text x="' + X(z.x - z.side / 2) + '" y="' + (Y(z.y + z.side / 2) - 4) + '" font-size="12" fill="' + col + '">' + e(z.id) + ' ' + z.arm + '</text>');
+      var col = z.arm === 'pilot' ? '#4f9a76' : '#8a7768';
+      var half = Math.max(z.side / 2 * s, 11); // at least 22 px so small zones stay visible
+      g.push('<rect x="' + (+X(z.x) - half).toFixed(1) + '" y="' + (+Y(z.y) - half).toFixed(1) + '" width="' + (half * 2).toFixed(1) + '" height="' + (half * 2).toFixed(1) +
+        '" rx="6" fill="' + (z.arm === 'pilot' ? '#c6e8d3' : '#fffdf9') + '" fill-opacity=".9" stroke="' + col + '" stroke-dasharray="' + (z.arm === 'pilot' ? '0' : '5 4') + '" stroke-width="2.5"><title>' + e(z.id + ' (' + z.arm + ' zone)') + '</title></rect>');
+      g.push('<text x="' + X(z.x) + '" y="' + (+Y(z.y) + half + 16).toFixed(1) + '" text-anchor="middle" font-size="12" fill="' + col + '">' + e(z.id) + '</text>');
     });
+    // problem camps carry their priority number, matching the list below the map
+    var rank = {}, pins = [];
+    db.camps.map(function (c) { return { c: c, r: C.riskScore(c, t, wind) }; })
+      .filter(function (q) { return q.r > 0; }).sort(function (a, b) { return b.r - a.r; })
+      .forEach(function (q, i) { rank[q.c.code] = i + 1; });
     db.camps.forEach(function (c) {
       if (c.x == null) return;
       var st = C.campStatus(c, t);
@@ -269,36 +281,40 @@
         var left = c.departedAt || c.expectedDeparture || t;
         var d = C.driftOffset(wind, Math.max(1, (t - left) / C.HOUR));
         g.push('<line x1="' + X(c.x) + '" y1="' + Y(c.y) + '" x2="' + X(c.x + d.dx) + '" y2="' + Y(c.y + d.dy) +
-          '" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>');
+          '" stroke="#e46f5c" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#arr)"/>');
       }
-      var r = st === 'missing' ? 8 : 6;
-      g.push('<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="' + r + '" fill="' + COLORS[st] + '" stroke="#fff" stroke-width="1.5"><title>' +
-        e(c.code + ' ' + c.name + ' (' + st + ')') + '</title></circle>');
-      if (st === 'missing' || st === 'partial') g.push('<text x="' + (+X(c.x) + 10) + '" y="' + (+Y(c.y) + 4) + '" font-size="11" fill="#5a1611">' + e(c.code) + '</text>');
+      var title = '<title>' + e(c.code + ' ' + c.name + ' (' + st + ')') + '</title>';
+      if (rank[c.code]) {
+        pins.push('<g class="pin"><circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="13" fill="' + COLORS[st] + '" stroke="#fff" stroke-width="3">' + title + '</circle>' +
+          '<text class="rank" x="' + X(c.x) + '" y="' + (+Y(c.y) + 5) + '" text-anchor="middle" font-size="14" fill="#fff">' + rank[c.code] + '</text></g>');
+      } else {
+        g.push('<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="6" fill="' + COLORS[st] + '" stroke="#fff" stroke-width="2.5">' + title + '</circle>');
+      }
     });
     db.reports.forEach(function (r) {
       if (r.x == null) return;
       var px = +X(r.x), py = +Y(r.y);
-      g.push('<path d="M' + px + ' ' + (py - 8) + ' L' + (px + 7) + ' ' + (py + 5) + ' L' + (px - 7) + ' ' + (py + 5) + 'Z" fill="#6d2c91" stroke="#fff"><title>' +
+      g.push('<path d="M' + px + ' ' + (py - 8) + ' L' + (px + 7) + ' ' + (py + 5) + ' L' + (px - 7) + ' ' + (py + 5) + 'Z" fill="#a796d8" stroke="#fff" stroke-width="2" stroke-linejoin="round"><title>' +
         e('Sighting: ' + r.count + ' ' + r.type + (r.animal ? ' (animal contact)' : '')) + '</title></path>');
     });
+    g.push.apply(g, pins);
     // wind arrow and scale
     var to = ((wind.from + 180) % 360) * Math.PI / 180;
     var ax = 60, ay = 60, len = 34;
-    g.push('<circle cx="' + ax + '" cy="' + ay + '" r="44" fill="#fffaf2" opacity=".9"/>');
+    g.push('<circle cx="' + ax + '" cy="' + ay + '" r="46" fill="#fffdf9"/><circle cx="' + ax + '" cy="' + ay + '" r="46" fill="none" stroke="#cfe7f1" stroke-width="5"/>');
     g.push('<line x1="' + (ax - Math.sin(to) * len / 2) + '" y1="' + (ay + Math.cos(to) * len / 2) + '" x2="' + (ax + Math.sin(to) * len / 2) + '" y2="' + (ay - Math.cos(to) * len / 2) +
-      '" stroke="#2a6f97" stroke-width="4" marker-end="url(#warr)"/>');
+      '" stroke="#5b9cc4" stroke-width="5" stroke-linecap="round" marker-end="url(#warr)"/>');
     g.push('<text x="' + ax + '" y="' + (ay + 38) + '" font-size="11" text-anchor="middle">wind ' + wind.speed + ' km/h</text>');
     g.push('<text x="' + (W - 20) + '" y="24" font-size="16" font-weight="700" text-anchor="middle">N ↑</text>');
     var bar = step * s;
-    g.push('<line x1="20" y1="' + (W - 20) + '" x2="' + (20 + bar) + '" y2="' + (W - 20) + '" stroke="#2b2118" stroke-width="3"/>');
+    g.push('<line x1="20" y1="' + (W - 20) + '" x2="' + (20 + bar) + '" y2="' + (W - 20) + '" stroke="#3a2e2a" stroke-width="4" stroke-linecap="round"/>');
     g.push('<text x="20" y="' + (W - 28) + '" font-size="12">' + step + ' m</text>');
     return '<svg class="map" viewBox="0 0 ' + W + ' ' + W + '" role="img" aria-label="Map of camps and survey zones">' +
-      '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>' +
-      '<marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a6f97"/></marker></defs>' +
+      '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e46f5c"/></marker>' +
+      '<marker id="warr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b9cc4"/></marker></defs>' +
       g.join('') + '</svg>' +
       '<div class="legend">' + Object.keys(COLORS).map(function (k) { return '<span><i style="background:' + COLORS[k] + '"></i>' + k + '</span>'; }).join('') +
-      '<span><i style="background:#6d2c91;border-radius:0"></i>sighting</span><span>dashed red = likely drift of lost plastic</span></div>';
+      '<span><i style="background:#a796d8;border-radius:2px"></i>sighting</span><span>dashed red = likely drift of lost plastic</span></div>';
   }
 
   routes.crew = function () {
@@ -414,14 +430,14 @@
     var bw = 24, gap = 18, H = 160, W = rows.length * (bw * 2 + gap) + 40;
     var g = rows.map(function (r, i) {
       var x = 30 + i * (bw * 2 + gap), hb = isFinite(r.baseline) ? r.baseline / max * H : 0, ha = r.after / max * H;
-      var col = r.arm === 'pilot' ? '#2f7d4f' : '#6b6b6b';
+      var col = r.arm === 'pilot' ? '#64b088' : '#a89e95';
       return '<rect x="' + x + '" y="' + (H - hb + 10) + '" width="' + bw + '" height="' + hb + '" fill="' + col + '" opacity=".3"><title>' + e(r.id) + ' baseline ' + num(r.baseline) + '</title></rect>' +
         '<rect x="' + (x + bw) + '" y="' + (H - ha + 10) + '" width="' + bw + '" height="' + ha + '" fill="' + col + '"><title>' + e(r.id) + ' after ' + num(r.after) + '</title></rect>' +
         '<text x="' + (x + bw) + '" y="' + (H + 26) + '" font-size="12" text-anchor="middle">' + e(r.id) + '</text>';
     }).join('');
     return '<svg viewBox="0 0 ' + Math.max(W, 200) + ' ' + (H + 34) + '" style="width:100%;max-width:' + Math.max(W, 200) * 1.4 + 'px">' +
-      '<line x1="24" y1="' + (H + 10) + '" x2="' + W + '" y2="' + (H + 10) + '" stroke="#2b2118"/>' + g + '</svg>' +
-      '<div class="legend"><span>light bar = baseline (before launch), solid = new litter after weekends</span><span><i style="background:#2f7d4f"></i>pilot</span><span><i style="background:#6b6b6b"></i>control</span><span>items per 1,000 m²</span></div>';
+      '<line x1="24" y1="' + (H + 10) + '" x2="' + W + '" y2="' + (H + 10) + '" stroke="#3a2e2a" stroke-width="2"/>' + g + '</svg>' +
+      '<div class="legend"><span>light bar = baseline (before launch), solid = new litter after weekends</span><span><i style="background:#64b088"></i>pilot</span><span><i style="background:#a89e95"></i>control</span><span>items per 1,000 m²</span></div>';
   }
   routes.survey.bind = function () {
     var cnt = document.getElementById('cnt'), zone = document.getElementById('zone');

@@ -3,14 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#7a4b1f">
+<meta name="theme-color" content="#cfe7f1">
 <title>Athar · Tal Moreeb camp plastic tracker</title>
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/baloo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
+  <svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fde38c"/><circle cx="50" cy="50" r="29" fill="#fdd56a"/></svg>
+  <svg class="cloud c1" viewBox="0 0 120 50" aria-hidden="true"><path fill="#fffdf9" d="M18 46h86a16 16 0 0 0 0-32 24 24 0 0 0-44-6 18 18 0 0 0-30 12A13 13 0 0 0 18 46z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 120 50" aria-hidden="true"><path fill="#fffdf9" d="M18 46h86a16 16 0 0 0 0-32 24 24 0 0 0-44-6 18 18 0 0 0-30 12A13 13 0 0 0 18 46z"/></svg>
+  <svg class="scene" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="cut" d="M0 62 C140 20 260 22 400 52 C540 82 640 36 780 30 C930 24 1040 66 1200 44 V120 H0Z" fill="#f7cba9"/>
+    <path class="cut" d="M0 84 C120 60 250 58 380 76 C520 96 650 60 800 66 C950 72 1060 92 1200 74 V120 H0Z" fill="#f2b48f"/>
+    <path class="cut" d="M0 104 C160 90 300 88 460 98 C620 108 760 92 900 94 C1030 96 1110 104 1200 100 V120 H0Z" fill="#fff8ee"/>
+  </svg>
+  <svg class="camel" viewBox="0 0 64 44" aria-hidden="true"><path fill="#c98a6b" d="M6 42 7 27c0-4 2-6 6-7l5-1c1-6 4-9 8-9 4 0 6 3 6 6 2-5 5-7 8-6 4 1 5 4 6 8h2c1-5 3-8 6-9 3-1 6 0 7 2l-1 2-3 1c-2 2-2 5-2 8l-1 6-1 14h-3l-1-11c-2 1-4 2-7 2l-2 9h-3v-9H19l-2 9h-3l-1-10c-2-1-3-2-4-3l-1 13z"/></svg>
   <div class="brand"><strong>Athar</strong> <span class="ar" lang="ar">أثر</span><small>Tal Moreeb · every camp linked to its waste</small></div>
   <nav id="nav">
     <a href="#/checkin">Check-in</a>
