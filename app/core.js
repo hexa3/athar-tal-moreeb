@@ -140,9 +140,9 @@
     return function () { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }
 
-  function did(changes, labels) {
+  function armDiff(values, labels) {
     var p = [], c = [];
-    for (var i = 0; i < changes.length; i++) (labels[i] === 'pilot' ? p : c).push(changes[i]);
+    for (var i = 0; i < values.length; i++) (labels[i] === 'pilot' ? p : c).push(values[i]);
     return mean(p) - mean(c);
   }
 
@@ -151,38 +151,21 @@
   }
 
   /**
-   * Difference-in-differences on zone densities with a permutation test.
-   * With few zones a t-test is not honest; shuffling the pilot/control labels is.
+   * One-sided permutation test: how often does a random choice of which zones are "pilot"
+   * give a pilot-minus-control difference at least as low as the real one?
+   * Exact when the number of arrangements is small, otherwise 10,000 seeded shuffles.
+   * With few zones this is honest where a t-test is not.
    */
-  function analyse(zones, counts, opts) {
+  function permutationP(values, labels, opts) {
     opts = opts || {};
-    var rows = zoneChanges(zones, counts);
-    var done = rows.filter(function (r) { return r.complete; });
-    var pilot = done.filter(function (r) { return r.arm === 'pilot'; });
-    var control = done.filter(function (r) { return r.arm === 'control'; });
-    var out = {
-      rows: rows,
-      nPilot: pilot.length, nControl: control.length,
-      pilotChange: mean(pilot.map(function (r) { return r.change; })),
-      controlChange: mean(control.map(function (r) { return r.change; })),
-      pilotPct: mean(pilot.map(function (r) { return r.pct; }).filter(isFinite)),
-      controlPct: mean(control.map(function (r) { return r.pct; }).filter(isFinite)),
-      did: NaN, p: NaN, method: null
-    };
-    if (!pilot.length || !control.length) return out;
-    var ch = done.map(function (r) { return r.change; });
-    var lab = done.map(function (r) { return r.arm; });
-    var obs = did(ch, lab);
-    out.did = obs;
-    var n = done.length, k = pilot.length, extreme = 0, total = 0;
-    var total_combos = combinations(n, k);
-    if (total_combos <= 20000) {
-      // exact: every way of choosing k pilot zones out of n
+    var obs = armDiff(values, labels), n = values.length, k = 0, extreme = 0, total = 0;
+    labels.forEach(function (l) { if (l === 'pilot') k++; });
+    if (combinations(n, k) <= 20000) {
       var idx = []; for (var i = 0; i < k; i++) idx.push(i);
       while (true) {
         var l = []; for (var j = 0; j < n; j++) l.push('control');
         idx.forEach(function (q) { l[q] = 'pilot'; });
-        if (did(ch, l) <= obs + 1e-12) extreme++;
+        if (armDiff(values, l) <= obs + 1e-12) extreme++;
         total++;
         var t = k - 1;
         while (t >= 0 && idx[t] === n - k + t) t--;
@@ -190,21 +173,55 @@
         idx[t]++;
         for (var u = t + 1; u < k; u++) idx[u] = idx[u - 1] + 1;
       }
-      out.method = 'exact permutation (' + total + ' arrangements)';
-    } else {
-      var r = rng(opts.seed || 42), iters = opts.iterations || 10000;
-      for (var it = 0; it < iters; it++) {
-        var sh = lab.slice();
-        for (var m = sh.length - 1; m > 0; m--) {
-          var q = Math.floor(r() * (m + 1)); var tmp = sh[m]; sh[m] = sh[q]; sh[q] = tmp;
-        }
-        if (did(ch, sh) <= obs + 1e-12) extreme++;
-        total++;
-      }
-      out.method = 'random permutation (' + iters + ' shuffles)';
+      return { diff: obs, p: extreme / total, method: 'exact permutation test (' + total + ' arrangements)', minP: 1 / total };
     }
-    // one-sided: how often a random labelling gives a drop at least this large
-    out.p = extreme / total;
+    var r = rng(opts.seed || 42), iters = opts.iterations || 10000;
+    for (var it = 0; it < iters; it++) {
+      var sh = labels.slice();
+      for (var m = sh.length - 1; m > 0; m--) { var q = Math.floor(r() * (m + 1)); var tmp = sh[m]; sh[m] = sh[q]; sh[q] = tmp; }
+      if (armDiff(values, sh) <= obs + 1e-12) extreme++;
+      total++;
+    }
+    return { diff: obs, p: extreme / total, method: 'permutation test (' + iters + ' shuffles)', minP: 1 / iters };
+  }
+
+  /**
+   * Compare pilot and control zones.
+   *
+   * Field design: every zone is counted and fully cleared before launch ("baseline": the litter
+   * already there), then counted and cleared again after each busy weekend ("after": new litter
+   * left behind since the last clearing).
+   *
+   * Primary result: new litter left per 1,000 m2, pilot vs control (lower is better).
+   * Balance check: baseline litter, to show the two groups of zones started out alike.
+   * Robustness: difference-in-differences, each zone measured against its own baseline.
+   */
+  function analyse(zones, counts, opts) {
+    opts = opts || {};
+    var rows = zoneChanges(zones, counts);
+    var withAfter = rows.filter(function (r) { return isFinite(r.after); });
+    var complete = rows.filter(function (r) { return r.complete; });
+    function arm(list, a) { return list.filter(function (r) { return r.arm === a; }); }
+    function avg(list, key) { return mean(list.map(function (r) { return r[key]; }).filter(isFinite)); }
+    var out = {
+      rows: rows,
+      nPilot: arm(withAfter, 'pilot').length, nControl: arm(withAfter, 'control').length,
+      pilotAfter: avg(arm(withAfter, 'pilot'), 'after'), controlAfter: avg(arm(withAfter, 'control'), 'after'),
+      pilotBaseline: avg(arm(rows, 'pilot'), 'baseline'), controlBaseline: avg(arm(rows, 'control'), 'baseline'),
+      pilotChange: avg(arm(complete, 'pilot'), 'change'), controlChange: avg(arm(complete, 'control'), 'change'),
+      pilotPct: avg(arm(complete, 'pilot'), 'pct'), controlPct: avg(arm(complete, 'control'), 'pct'),
+      reduction: NaN, afterDiff: NaN, p: NaN, method: null, minP: NaN,
+      did: NaN, pDid: NaN, didMethod: null
+    };
+    if (out.nPilot && out.nControl) {
+      var t = permutationP(withAfter.map(function (r) { return r.after; }), withAfter.map(function (r) { return r.arm; }), opts);
+      out.afterDiff = t.diff; out.p = t.p; out.method = t.method; out.minP = t.minP;
+      out.reduction = out.controlAfter > 0 ? 1 - out.pilotAfter / out.controlAfter : NaN;
+    }
+    if (arm(complete, 'pilot').length && arm(complete, 'control').length) {
+      var d = permutationP(complete.map(function (r) { return r.change; }), complete.map(function (r) { return r.arm; }), opts);
+      out.did = d.diff; out.pDid = d.p; out.didMethod = d.method;
+    }
     return out;
   }
 

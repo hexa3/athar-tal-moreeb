@@ -79,13 +79,35 @@ test('difference-in-differences detects a real drop and not a fake one', () => {
   assert.ok(r.pilotPct < -50);
   // the observed labelling is the most extreme of C(6,3)=20, so p = 1/20
   assert.strictEqual(r.p, 0.05);
+  assert.strictEqual(r.pDid, 0.05);
   assert.match(r.method, /exact/);
+  assert.ok(r.reduction > 0.6, 'pilot zones should have far less new litter');
+  // the zones started out alike: baseline gap is small next to the effect
+  assert.ok(Math.abs(r.pilotBaseline - r.controlBaseline) < 2);
 
   // same data with no effect: p should be large
   const flat = counts.map(c => c.phase === 'after' ? { ...c, bags: 20, bottles: 10 } : { ...c, bags: 20, bottles: 10 });
   const r2 = C.analyse(zones, flat);
   assert.strictEqual(r2.did, 0);
   assert.ok(r2.p > 0.5);
+});
+
+test('primary comparison works with after counts only, and uses all 70 arrangements for 4 v 4', () => {
+  const zones = [], counts = [];
+  const after = { P1: 4, P2: 6, P3: 5, P4: 9, C1: 12, C2: 8, C3: 15, C4: 11 };
+  for (const id of Object.keys(after)) {
+    zones.push({ id, arm: id[0] === 'P' ? 'pilot' : 'control', area: 2500 });
+    counts.push({ zoneId: id, phase: 'after', bags: after[id] });
+  }
+  const r = C.analyse(zones, counts);
+  assert.strictEqual(r.nPilot, 4);
+  assert.match(r.method, /70 arrangements/);
+  assert.ok(Math.abs(r.minP - 1 / 70) < 1e-12);
+  // pilot 24 items vs control 46 items over the same area
+  assert.ok(Math.abs(r.reduction - (1 - 24 / 46)) < 1e-9);
+  // P4 (9) beats C2 (8), so this is not the most extreme arrangement: p is above the minimum
+  assert.ok(r.p > 1 / 70 && r.p < 0.05, 'p=' + r.p);
+  assert.ok(Number.isNaN(r.did), 'no baseline, no DiD');
 });
 
 test('analysis waits for both arms', () => {
