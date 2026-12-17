@@ -7,18 +7,23 @@
   var KEY = 'athar.v1';
   var view = document.getElementById('view');
   var flashMsg = null, cheer = null;
-  var DEFAULT_POINTS = 'Gate A collection tent; Liwa Village bins';
+  // Earlier versions shipped an invented default; a phone still holding it is treated as "not set yet".
+  var OLD_SAMPLE_POINTS = 'Gate A collection tent; Liwa Village bins';
+  var DEFAULT_EVENT = 'Liwa International Festival · Tal Moreeb';
 
   // ---------- storage ----------
   function blank() {
     return {
       seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [], tests: [],
-      settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, points: DEFAULT_POINTS },
+      settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, bags: 3, points: '', event: '' },
       demo: false
     };
   }
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.camps) return Object.assign(blank(), d); } catch (e) {}
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY));
+      if (d && d.camps) { var b = blank(); d.settings = Object.assign(b.settings, d.settings); return Object.assign(b, d); }
+    } catch (e) {}
     return blank();
   }
   var db = load();
@@ -75,7 +80,9 @@
     return h;
   }
   function campByCode(code) { return db.camps.find(function (c) { return c.code === code; }); }
-  function pointsText() { var p = db.settings.points; return !p || p === DEFAULT_POINTS ? T(DEFAULT_POINTS) : p; }
+  function pointsText() { var p = String(db.settings.points || '').trim(); return p === OLD_SAMPLE_POINTS ? '' : p; }
+  // the default event line follows the screen language; a custom one is shown as typed
+  function eventText() { var v = String(db.settings.event || '').trim(); return v || T(DEFAULT_EVENT); }
   function demoBanner() {
     return db.demo ? '<div class="note noprint" style="margin-bottom:12px">' + T('<b>Demo data.</b> These camps and counts are invented to show how the tool works. Clear them in Data before the pilot.') + '</div>' : '';
   }
@@ -205,7 +212,7 @@
       '<label>' + T('Tents') + '<input name="tents" type="number" min="1" value="1"></label>' +
       '<label>' + T('People') + '<input name="people" type="number" min="1" value="6"></label>' +
       '<label>' + T('Expected departure') + '<input name="dep" type="datetime-local" value="' + local + '"></label>' +
-      '<label>' + T('Bags issued') + '<input name="bags" type="number" min="1" value="3" required></label>' +
+      '<label>' + T('Bags issued') + '<input name="bags" type="number" min="1" value="' + e(db.settings.bags || 3) + '" required></label>' +
       '<label>' + T('Deposit taken (AED)') + '<input name="deposit" type="number" min="0" value="' + e(db.settings.deposit) + '"></label>' +
       '</div>' +
       '<label><input type="checkbox" name="grazing"> ' + T('Camp is next to camel grazing or a herd route') + '</label>' +
@@ -246,7 +253,8 @@
     var steps = [
       ['Write <b>{code}</b> on every bag (marker provided).', 'اكتبوا الرمز <b>{code}</b> على كل كيس (القلم متوفر).'],
       ['Tie bags shut and keep them weighted in camp. Wind empties open bags.', 'اربطوا الأكياس جيداً وضعوا عليها ثقلاً داخل المخيم، فالرياح تُفرغ الأكياس المفتوحة.'],
-      ['When you leave, bring the bags to: {points}.', 'عند المغادرة، سلّموا الأكياس إلى: {points}.'],
+      pointsText() ? ['When you leave, bring the bags to: {points}.', 'عند المغادرة، سلّموا الأكياس إلى: {points}.']
+        : ['When you leave, bring the bags to the collection point.', 'عند المغادرة، سلّموا الأكياس إلى نقطة الجمع.'],
       ['Show this code. Get your AED {deposit} back and a festival raffle ticket.', 'أبرزوا هذا الرمز لتستردّوا {deposit} درهم وتحصلوا على تذكرة سحب المهرجان.']
     ];
     var v = { code: ltr(e(c.code)), points: e(pointsText()), deposit: e(c.deposit) };
@@ -258,7 +266,7 @@
     return '<div class="row noprint" style="margin-bottom:12px"><button onclick="print()">' + T('Print tag') + '</button>' +
       '<a class="btn ghost" href="#/checkin">' + T('Next camp') + '</a></div>' +
       '<div class="tag">' +
-      '<div class="muted">' + T('Liwa International Festival · Tal Moreeb') + '</div>' +
+      '<div class="muted">' + e(eventText()) + '</div>' +
       (ar ? '<div class="ar">رمز المخيم · <span lang="en">Camp code</span></div>' : '<div class="ar" lang="ar" dir="rtl">رمز المخيم</div>') +
       '<div class="code" dir="ltr">' + e(c.code) + '</div>' +
       '<div class="tagqr">' + window.QR.svg(location.href.split('#')[0] + '#/return/' + c.code) + '</div>' +
@@ -756,8 +764,11 @@
       '<form class="card" id="set"><h2 style="margin-top:0">' + T('Settings') + '</h2><div class="grid">' +
       '<label>' + T('Festival centre latitude') + '<input name="lat" dir="ltr" value="' + (c ? c.lat : '') + '" placeholder="' + e(T('set from first GPS fix')) + '"></label>' +
       '<label>' + T('Festival centre longitude') + '<input name="lon" dir="ltr" value="' + (c ? c.lon : '') + '"></label>' +
-      '<label>' + T('Deposit (AED)') + '<input name="deposit" type="number" value="' + e(db.settings.deposit) + '"></label>' +
-      '</div><label>' + T('Return points (shown on tags)') + '<input name="points" dir="auto" value="' + e(pointsText()) + '"></label><button>' + T('Save settings') + '</button></form>' +
+      '<label>' + T('Deposit (AED)') + '<input name="deposit" type="number" min="0" value="' + e(db.settings.deposit) + '"></label>' +
+      '<label>' + T('Bags per camp') + '<input name="bags" type="number" min="1" value="' + e(db.settings.bags || 3) + '"></label>' +
+      '</div><label>' + T('Return points (shown on tags)') + '<input name="points" dir="auto" placeholder="' + e(T('e.g. the collection tent at the main gate')) + '" value="' + e(pointsText()) + '"></label>' +
+      '<label>' + T('Event and place (top of every tag)') + '<input name="event" dir="auto" placeholder="' + e(T(DEFAULT_EVENT)) + '" value="' + e(db.settings.event || '') + '"></label>' +
+      '<button>' + T('Save settings') + '</button></form>' +
       aiSettingsHTML() +
       '<div class="card"><h2 style="margin-top:0">' + T('Demo and reset') + '</h2><div class="row"><button class="ghost" id="demo">' + T('Load demo data') + '</button><button class="ghost" data-tour>' + T('Replay the tour') + '</button><button class="danger" id="wipe">' + T('Delete all data on this device') + '</button></div></div>';
   };
@@ -829,9 +840,10 @@
       ev.preventDefault();
       var o = form(set);
       db.settings.centre = o.lat && o.lon ? { lat: +o.lat, lon: +o.lon } : db.settings.centre;
-      db.settings.deposit = +o.deposit || 0;
-      // the translated default stays "the default", so it follows the language
-      db.settings.points = o.points === T(DEFAULT_POINTS) ? DEFAULT_POINTS : o.points;
+      db.settings.deposit = Math.max(0, +o.deposit || 0);
+      db.settings.bags = Math.max(1, Math.floor(+o.bags) || 3);
+      db.settings.points = o.points.trim();
+      db.settings.event = o.event.trim() === T(DEFAULT_EVENT) ? '' : o.event.trim();
       save(); flash(T('Settings saved.')); render();
     };
     document.getElementById('demo').onclick = function () {

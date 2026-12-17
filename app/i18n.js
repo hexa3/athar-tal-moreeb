@@ -143,7 +143,6 @@
     '{n} bags': 'عدد الأكياس: {n}',
     'Plastic kills camels: about 1 in 100 camel deaths in the UAE (Eriksen, Wernery et al., J. Arid Environments, 2021). Bags left here reach a stomach, not a bin.':
       'البلاستيك يقتل الإبل: نحو حالة من كل 100 حالة نفوق للإبل في الإمارات (Eriksen وWernery وآخرون، J. Arid Environments، 2021). الكيس المتروك هنا ينتهي في معدة ناقة، لا في حاوية.',
-    'Gate A collection tent; Liwa Village bins': 'خيمة التجميع عند البوابة A؛ حاويات قرية ليوا',
 
     // ---- return ----
     'Bag return': 'إرجاع الأكياس',
@@ -368,6 +367,9 @@
     'Festival centre longitude': 'خط طول مركز المهرجان',
     'Deposit (AED)': 'التأمين (درهم)',
     'Return points (shown on tags)': 'نقاط الإرجاع (تظهر على البطاقات)',
+    'e.g. the collection tent at the main gate': 'مثال: خيمة التجميع عند البوابة الرئيسية',
+    'Bags per camp': 'عدد الأكياس لكل مخيم',
+    'Event and place (top of every tag)': 'المناسبة والمكان (أعلى كل بطاقة)',
     'Save settings': 'احفظ الإعدادات',
     'Demo and reset': 'العرض وإعادة الضبط',
     'Load demo data': 'حمّل بيانات العرض',

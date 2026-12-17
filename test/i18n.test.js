@@ -19,7 +19,7 @@ function usedKeys() {
     const body = app.match(new RegExp('var ' + n + ' = \\{([^}]*)\\}'))[1];
     for (const m of body.matchAll(/(\w+): '([^']*)'/g)) keys.add(n === 'COLORS' ? m[1] : m[2]); // COLORS is keyed by status
   }
-  keys.add(app.match(/var DEFAULT_POINTS = '([^']*)'/)[1]);
+  keys.add(app.match(/var DEFAULT_EVENT = '([^']*)'/)[1]);
   // built from a condition or a variable, so the scan above cannot see them
   ['{id} (pilot zone)', '{id} (control zone)', 'Next', 'Finish', 'pilot', 'control', 'baseline', 'after', 'not stated'].forEach(k => keys.add(k));
   for (const m of tour.matchAll(/(?:title|body): '((?:[^'\\]|\\.)*)'/g)) keys.add(unq(m[1]));

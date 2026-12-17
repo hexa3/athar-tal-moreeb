@@ -239,3 +239,28 @@ test('tour never covers a scanned bag tag', { skip }, () => {
   const { $ } = boot({ ls: { 'athar.tour': null }, hash: '#/return/TM-AAAA' });
   assert.ok(!$('.tour'));
 });
+
+test('tags carry only what the team set: no invented return points; bags and event line come from Settings', () => {
+  // a phone that still holds the old invented default is treated as "not set"
+  const old = { seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [], tests: [], settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, points: 'Gate A collection tent; Liwa Village bins' } };
+  const { go, $, set, submit, errors } = boot({ ls: { 'athar.v1': JSON.stringify(old) } });
+  go('#/checkin'); set($('#f'), 'name', 'Plain camp'); submit($('#f'));
+  let tag = $('.tag').textContent;
+  assert.doesNotMatch(tag, /Gate A/);
+  assert.match(tag, /bring the bags to the collection point/);
+  assert.match(tag, /Liwa International Festival · Tal Moreeb/);
+
+  go('#/data');
+  const f = $('#set');
+  set(f, 'bags', '5'); set(f, 'points', 'Blue tent by the car park'); set(f, 'event', 'Tal Moreeb camping weekend'); set(f, 'deposit', '30');
+  submit(f);
+  go('#/checkin');
+  assert.strictEqual($('#f [name=bags]').value, '5');
+  assert.strictEqual($('#f [name=deposit]').value, '30');
+  set($('#f'), 'name', 'Custom camp'); submit($('#f'));
+  tag = $('.tag').textContent;
+  assert.match(tag, /bring the bags to: Blue tent by the car park/);
+  assert.match(tag, /Tal Moreeb camping weekend/);
+  assert.match(tag, /5 bags/);
+  assert.deepStrictEqual(errors, []);
+});

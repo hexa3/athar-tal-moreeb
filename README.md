@@ -120,3 +120,4 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - End-to-end tests of the real page.
 - Pastel paper cut-out design with Najma the camel, and an optional AI assistant for sightings and crew briefings.
 - Full Arabic version of the whole app, right to left, and a guided tour on first visit.
+- Nothing invented on the tags: return points, bags per camp, deposit and the event line are all set by the team in **Data → Settings**.
