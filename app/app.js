@@ -562,7 +562,7 @@
   function verdictHTML(a) {
     if (!isFinite(a.afterDiff)) return '<span class="muted">' + T('Needs at least one pilot and one control zone with an "after" count.') + '</span>';
     var sig = a.p <= 0.05 ? T('This is unlikely to be chance.') : a.p <= 0.1 ? T('Suggestive, but more zones or weekends would make it firmer.') : T('Not yet distinguishable from chance: more zones or weekends needed.');
-    return '<p class="headline">' + T('Pilot zones had <b>{pct} less</b> new litter than control zones.', { pct: pctTxt(a.reduction) }) + '</p>' +
+    return (db.demo ? '<span class="demo-tag">' + T('Demo result, invented data') + '</span>' : '') + '<p class="headline">' + T('Pilot zones had <b>{pct} less</b> new litter than control zones.', { pct: pctTxt(a.reduction) }) + '</p>' +
       '<p>' + T('<b>{a}</b> items per 1,000 m² left in pilot zones vs <b>{b}</b> in control zones ({np} v {nc} zones).', { a: num(a.pilotAfter), b: num(a.controlAfter), np: a.nPilot, nc: a.nControl }) + ' ' +
       T('One-sided p = <b>{p}</b> by {method}; the smallest p this many zones can give is {min}.', { p: num(a.p, 3), method: e(methodText(a.method)), min: num(a.minP, 3) }) + ' ' + sig + '</p>' +
       (isFinite(a.pilotBaseline) && isFinite(a.controlBaseline) ? '<p class="muted">' + T('Balance check: before launch, pilot zones held {a} and control zones {b} items per 1,000 m².', { a: num(a.pilotBaseline), b: num(a.controlBaseline) }) +

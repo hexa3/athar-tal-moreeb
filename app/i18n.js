@@ -227,6 +227,7 @@
     'This is unlikely to be chance.': 'من غير المرجّح أن يكون هذا صدفة.',
     'Suggestive, but more zones or weekends would make it firmer.': 'مؤشر جيد، لكن المزيد من المناطق أو عطلات نهاية الأسبوع سيجعله أقوى.',
     'Not yet distinguishable from chance: more zones or weekends needed.': 'لا يمكن تمييزه عن الصدفة بعد: نحتاج إلى مناطق أو عطلات نهاية أسبوع أكثر.',
+    'Demo result, invented data': 'نتيجة تجريبية، بيانات مختلقة للتوضيح',
     'Pilot zones had <b>{pct} less</b> new litter than control zones.': 'المناطق التجريبية فيها مخلّفات جديدة <b>أقل بنسبة {pct}</b> من المناطق الضابطة.',
     '<b>{a}</b> items per 1,000 m² left in pilot zones vs <b>{b}</b> in control zones ({np} v {nc} zones).':
       '<b>{a}</b> قطعة لكل 1,000 م² تُركت في المناطق التجريبية مقابل <b>{b}</b> في المناطق الضابطة ({np} مقابل {nc} مناطق).',

@@ -6,8 +6,8 @@ People outside the team who used Athar themselves, on their own phones. Roles on
 
 | Date | Who | How | What they told us |
 |---|---|---|---|
-| 13–14 Dec 2026 | First-year university student | Recorded video call, own phone | Easy to use. Would use it on their next camping trip. |
-| 13–14 Dec 2026 | Cybersecurity student at a university in Al Ain | Recorded video call, own phone | Easy to use. Would use it to report plastic bags they see. |
+| 13 Dec 2026 | First-year university student | Recorded video call, own phone | Easy to use. Would use it on their next camping trip. |
+| 14 Dec 2026 | Cybersecurity student at a university in Al Ain | Recorded video call, own phone | Easy to use. Would use it to report plastic bags they see. |
 
 Both sessions were recorded, and each tester wrote their own feedback for Milestone 3.
 

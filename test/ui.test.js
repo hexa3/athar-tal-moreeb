@@ -264,3 +264,30 @@ test('tags carry only what the team set: no invented return points; bags and eve
   assert.match(tag, /5 bags/);
   assert.deepStrictEqual(errors, []);
 });
+
+test('first visit offers demo data, and it fills every screen with a labelled example season', { skip }, () => {
+  // reachable from the tour's welcome card on a fresh phone, ticked by default
+  const t = boot({ ls: { 'athar.tour': null } });
+  assert.ok(t.$('#tourDemo').checked);
+  assert.ok(t.w.Tour.steps.some(s => /demo data/.test(s.body || '')), 'the tour mentions demo data');
+  // and from the yellow note on the first screen, without the tour
+  const { go, $, $$, errors } = boot();
+  go('#/checkin');
+  assert.match($('#view').textContent, /Load demo data/);
+  $('#loadDemo').click();
+  const filled = {
+    '#/checkin': () => $$('#view table tr').length > 5,                // latest camps
+    '#/return': () => /Recent returns/.test($('#view').textContent),
+    '#/crew': () => $$('#queue tr').length > 3 && !!$('.map'),          // priority list and map
+    '#/report': () => $$('#view table tr').length > 1,                 // sightings
+    '#/survey': () => !!$('.headline') && /Demo result, invented data/.test($('.demo-tag').textContent) && $$('#view table tr').length > 8
+  };
+  for (const r in filled) {
+    go(r);
+    assert.ok(filled[r](), r + ' is filled');
+    assert.match($('.note').textContent, /Demo data\./, r + ' is labelled as demo');
+  }
+  go('#/evidence');
+  assert.match($('.note').textContent, /DEMO DATA\. Every number below is invented/);
+  assert.deepStrictEqual(errors, []);
+});

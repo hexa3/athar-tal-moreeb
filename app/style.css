@@ -356,3 +356,5 @@ nav a.tour-tab.on { box-shadow: 0 0 0 3px #fff, 0 4px 0 var(--accent-d); }
 /* on phones the tagline always gets its own line, so it never sits on the sun */
 .brk { display: none; }
 @media (max-width: 640px) { .brk { display: block; flex-basis: 100%; height: 0; } }
+.demo-tag { display: inline-block; font: 800 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--accent-d); border-radius: 8px; padding: 3px 9px 1px; margin-top: 6px; }
+html[lang=ar] .demo-tag { text-transform: none; letter-spacing: 0; }
