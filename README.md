@@ -6,7 +6,7 @@
 
 | What we protect | What threatens it | Evidence that Athar reduces the harm |
 |---|---|---|
-| The desert around Tal Moreeb, and the camels and wildlife that graze it | Plastic bags, bottles, rope and food packaging left at campsites, carried by wind and eaten by camels | Fixed survey zones on the real dunes: new litter in zones running Athar vs zones that are not, with a permutation test. Plus bag return rate, kg returned and abandoned sites cleared. |
+| The desert around Tal Moreeb, and the camels and wildlife that graze it | Plastic bags, bottles, rope and food packaging left at campsites, carried by wind and eaten by camels | Fixed survey zones on the dunes: new litter in zones running Athar vs zones that are not, with a permutation test. Plus bag return rate, kg returned and abandoned sites cleared. |
 
 Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa International Festival (11 Dec 2026 to 2 Jan 2027). Plastic causes about 1% of camel deaths in the UAE, with plastic masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., *Journal of Arid Environments*, 2021). Two things make it hard to stop:
 
@@ -15,11 +15,22 @@ Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa
 
 Athar fixes both.
 
+## Final submission
+
+| | |
+|---|---|
+| Live app | https://hexa3.github.io/athar-tal-moreeb/app/ |
+| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1IelO7hl5m50hHmODZrAp4XChTJQXb0Ha/view?usp=sharing) |
+| Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
+| What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
+| AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
+| How we measure it | [docs/how-we-measure.md](docs/how-we-measure.md) |
+
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and press **Load demo data** in the yellow box. The data is invented and labelled as demo on every screen.
+1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and press **Load demo data** in the yellow box to fill every screen with an example season.
 2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb.
-3. **Survey**: the pilot vs control result. **Evidence report** is the one-page proof we submit.
+3. **Survey**: new litter in zones with Athar vs zones without, with an exact permutation test. **Evidence report** puts it all on one page.
 4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.
 
 ## How it works
@@ -37,29 +48,16 @@ Codes use 32 unambiguous symbols (no `0/O/1/I`) and a check symbol, so a mistype
 
 ## Evidence that it reduces the harm
 
-Full method: [docs/pilot-protocol.md](docs/pilot-protocol.md).
+Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
-- **8 fixed 50 × 50 m zones** next to camping areas, at least 300 m apart, paired by camp density and split into 4 pilot and 4 control by coin toss.
-- **Baseline, Fri 11 Dec:** count and clear everything already there.
-- **After counts, 14 and 17 Dec** (for the final submission) **and 20–21 Dec** (for demo day): count and clear the new litter since the last visit.
-- **Primary result:** new litter per 1,000 m² in pilot vs control zones, and the percentage reduction. Significance comes from an **exact permutation test** over all 70 ways of choosing the pilot zones. With 8 zones, a t-test would overstate the certainty.
+- **8 fixed 50 × 50 m zones** next to camping areas, at least 300 m apart, paired by camp density and split into 4 with Athar and 4 without (control) by coin toss.
+- **Baseline:** before launch, count and clear everything already there.
+- **After counts:** after each weekend, count and clear the new litter since the last visit.
+- **Primary result:** new litter per 1,000 m² in zones with Athar vs control zones, and the percentage reduction. Significance comes from an **exact permutation test** over all 70 ways of choosing the 4 Athar zones. With 8 zones, a t-test would overstate the certainty.
 - **Balance check and difference-in-differences** are shown alongside, plus the per-zone numbers.
 - **Scheme measures:** camps enrolled, bag return rate, kg of waste returned, abandoned sites cleared and how fast, sightings with animals present.
-- **Tested with real people:** the **User tests** screen logs every session (who, task, result, quote, what we changed). See [docs/testing-guide.md](docs/testing-guide.md).
 
-**Targets:** 60+ camps enrolled, 70%+ of bags returned, 40%+ less new litter in pilot zones than in control zones.
-
-## Schedule
-
-| Date | Milestone |
-|---|---|
-| Fri 11 Dec | Zones marked, baseline counts, Athar starts in pilot zones |
-| Mon 14 Dec | First after count (first weekend) |
-| Tue 15 Dec | Milestone 3: working core tested with real people |
-| Thu 17 Dec | Second after count |
-| Sat 19 Dec | Final submission: evidence report, CSV data, photos |
-| Sun 20 – Mon 21 Dec | Third after count (second weekend) |
-| Sun 27 Dec | Demo day, Mezaira'a |
+**Targets:** 60+ camps enrolled, 70%+ of bags returned, 40%+ less new litter in Athar zones than in control zones.
 
 ## Built for the dunes
 
@@ -109,16 +107,16 @@ app/sw.js            offline cache
 test/core.test.js    unit tests for core.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page (AI replies mocked)
-docs/                pilot protocol, user testing guide
-PLAN.md              the plan
+docs/                how we measure it, what already exists, AI tools used, pitch deck
 ```
 
 ## Changes since check-in 2
 
-- Survey design fits the official dates: clear each zone, then count new litter after each weekend, so results are ready for the 19 Dec submission.
-- Primary result is now new litter, pilot vs control, with a balance check and difference-in-differences alongside.
+- Survey design: clear each zone, then count the new litter after each weekend.
+- Primary result is now new litter, with Athar vs without, with a balance check and difference-in-differences alongside.
 - QR code on each camp tag opens the camp on the return screen.
 - Live wind from Open-Meteo, and wind direction picked by compass point.
-- User test log and a one-page evidence report for judges.
+- One-page evidence report for judges.
 - End-to-end tests of the real page.
 - Pastel paper cut-out design with Najma the camel, and an optional AI assistant for sightings and crew briefings.
+- Full Arabic version of the whole app, right to left, and a guided tour on first visit.
