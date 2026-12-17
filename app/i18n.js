@@ -205,8 +205,8 @@
 
     // ---- survey ----
     'Litter survey': 'مسح المخلّفات',
-    'Fixed 50 × 50 m zones near camping areas. <b>Baseline</b>: count and clear everything already there before launch. <b>After</b>: count and clear the new litter left after each busy weekend. Pilot zones get Athar bags and tags; control zones get nothing extra. Method: docs/pilot-protocol.md.':
-      'مناطق ثابتة مساحتها 50 × 50 م قرب أماكن التخييم. <b>خط الأساس</b>: عُدّوا ونظّفوا كل ما فيها قبل الإطلاق. <b>بعد الإطلاق</b>: عُدّوا ونظّفوا المخلّفات الجديدة بعد كل عطلة نهاية أسبوع مزدحمة. المناطق التجريبية تحصل على أكياس أثر وبطاقاته، والمناطق الضابطة لا تحصل على شيء إضافي. المنهجية: docs/pilot-protocol.md.',
+    'Fixed 50 × 50 m zones near camping areas. <b>Baseline</b>: count and clear everything already there before launch. <b>After</b>: count and clear the new litter left after each busy weekend. Pilot zones get Athar bags and tags; control zones get nothing extra. Method: docs/how-we-measure.md.':
+      'مناطق ثابتة مساحتها 50 × 50 م قرب أماكن التخييم. <b>خط الأساس</b>: عُدّوا ونظّفوا كل ما فيها قبل الإطلاق. <b>بعد الإطلاق</b>: عُدّوا ونظّفوا المخلّفات الجديدة بعد كل عطلة نهاية أسبوع مزدحمة. المناطق التجريبية تحصل على أكياس أثر وبطاقاته، والمناطق الضابطة لا تحصل على شيء إضافي. المنهجية: docs/how-we-measure.md.',
     'Evidence report for judges →': 'تقرير الأدلة للجنة التحكيم ←',
     'No zones yet.': 'لا توجد مناطق بعد.',
     'Record a count': 'سجّل إحصاءً',
@@ -321,8 +321,8 @@
     'Athar: evidence report': 'أثر: تقرير الأدلة',
     'Tatweer Hackathon · Track 1: Environment · generated {time}': 'هاكاثون تطوير · المسار 1: البيئة · أُنشئ {time}',
     'What we protect, and what threatens it': 'ماذا نحمي، وما الذي يهدده',
-    'The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).':
-      'الصحراء المحيطة بتل مرعب والإبل والحياة البرية التي ترعى فيها. والخطر هو البلاستيك (أكياس وقوارير وحبال وتغليف أطعمة) الذي يُترك في المخيمات خلال مهرجان ليوا الدولي، فتحمله الرياح وتأكله الإبل. يتسبّب البلاستيك في نحو 1% من حالات نفوق الإبل في الإمارات، وقد وُجدت كتل منه تزن حتى 64 كغ في معدة الإبل (Eriksen وWernery وآخرون، <i>Journal of Arid Environments</i>، 2021).',
+    'The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of over 50 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).':
+      'الصحراء المحيطة بتل مرعب والإبل والحياة البرية التي ترعى فيها. والخطر هو البلاستيك (أكياس وقوارير وحبال وتغليف أطعمة) الذي يُترك في المخيمات خلال مهرجان ليوا الدولي، فتحمله الرياح وتأكله الإبل. يتسبّب البلاستيك في نحو 1% من حالات نفوق الإبل في الإمارات، وقد وُجدت كتل منه تزيد على 50 كغ في معدة الإبل (Eriksen وWernery وآخرون، <i>Journal of Arid Environments</i>، 2021).',
     'What we built': 'ماذا بنينا',
     'Every camp is registered at check-in, gets numbered bags and a tag with a camp code, and pays a refundable deposit. Returning the bags is logged against the code. Camps that leave without returning bags go to a crew map ranked by risk, with the likely wind drift, so crews reach the plastic before it spreads. Camel owners and rangers report sightings on the same map. Works offline.':
       'يُسجَّل كل مخيم عند الوصول، ويحصل على أكياس مرقّمة وبطاقة تحمل رمز المخيم، ويدفع تأميناً مستردّاً. يُسجَّل إرجاع الأكياس على الرمز نفسه. المخيمات التي تغادر دون إعادة الأكياس تظهر على خريطة الفريق مرتّبة حسب الخطورة مع الاتجاه المرجّح لانجراف البلاستيك، فيصل الفريق إليه قبل أن ينتشر. ويبلّغ ملّاك الإبل والحرّاس عن البلاستيك على الخريطة نفسها. يعمل دون إنترنت.',

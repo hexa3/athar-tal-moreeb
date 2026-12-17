@@ -4,11 +4,11 @@
 
 **Live app:** https://hexa3.github.io/athar-tal-moreeb/app/
 
-| What we protect | What threatens it | Evidence that Athar reduces the harm |
+| What we protect | What threatens it | How we will show Athar reduces the harm |
 |---|---|---|
 | The desert around Tal Moreeb, and the camels and wildlife that graze it | Plastic bags, bottles, rope and food packaging left at campsites, carried by wind and eaten by camels | Fixed survey zones on the dunes: new litter in zones running Athar vs zones that are not, with a permutation test. Plus bag return rate, kg returned and abandoned sites cleared. |
 
-Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa International Festival (11 Dec 2026 to 2 Jan 2027). Plastic causes about 1% of camel deaths in the UAE, with plastic masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., *Journal of Arid Environments*, 2021). Two things make it hard to stop:
+Every winter thousands of people camp on the dunes around Tal Moreeb during Liwa International Festival (11 Dec 2026 to 2 Jan 2027). Plastic causes about 1% of camel deaths in the UAE, with plastic masses of over 50 kg found in camel stomachs (Eriksen, Wernery et al., *Journal of Arid Environments*, 2021). Two things make it hard to stop:
 
 1. **No camp is linked to the waste it leaves**, so nobody feels responsible for it.
 2. **Clean-up crews arrive late**, after the wind has already spread the plastic.
@@ -25,6 +25,14 @@ Athar fixes both.
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | How we measure it | [docs/how-we-measure.md](docs/how-we-measure.md) |
+| User tests | [docs/user-tests.md](docs/user-tests.md) |
+
+## Where Athar stands
+
+- **Working:** check-in with QR tags, bag returns, the crew map with live wind, sightings, the litter survey with its permutation test, and the evidence report. Every screen works in English and Arabic, and the app works offline. 29 automated tests pass, including end-to-end tests of the real page.
+- **Tested with real people:** two people outside the team, a first-year university student and a cybersecurity student at a university in Al Ain, used Athar on their own phones in recorded video calls on 13 and 14 December. Both found it easy to use. One would use it on their next camping trip, the other to report plastic bags they see.
+- **Changed because of them:** they told us most festival visitors won't use an app that isn't fully in Arabic, and that a first-time user needs to know what Athar is first. So we built a full Arabic version of every screen and a guided tour on first visit. Details: [docs/user-tests.md](docs/user-tests.md).
+- **Not started yet:** the field pilot at Tal Moreeb. There are no camp, bag or litter numbers yet. The crew map and survey show demo data only when you load it, and it is labelled as demo. The survey zones and the test that will measure the result are ready for the first count.
 
 ## Two-minute tour for judges
 
@@ -46,7 +54,7 @@ Athar fixes both.
 
 Codes use 32 unambiguous symbols (no `0/O/1/I`) and a check symbol, so a mistyped symbol is always caught instead of matching the wrong camp.
 
-## Evidence that it reduces the harm
+## How we will show it reduces the harm
 
 Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 

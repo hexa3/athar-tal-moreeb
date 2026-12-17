@@ -540,7 +540,7 @@
       return '<tr><td>' + e(c.zoneId) + '</td><td>' + e(T(c.phase)) + '</td><td>' + e(c.date) + '</td><td class="num">' + C.countTotal(c) + '</td><td>' + e(c.by || '') + '</td></tr>';
     }).join('');
     return demoBanner() + emptyNote() + flashHTML() + '<h1>' + T('Litter survey') + '</h1>' +
-      '<p class="muted">' + T('Fixed 50 × 50 m zones near camping areas. <b>Baseline</b>: count and clear everything already there before launch. <b>After</b>: count and clear the new litter left after each busy weekend. Pilot zones get Athar bags and tags; control zones get nothing extra. Method: docs/pilot-protocol.md.') + '</p>' +
+      '<p class="muted">' + T('Fixed 50 × 50 m zones near camping areas. <b>Baseline</b>: count and clear everything already there before launch. <b>After</b>: count and clear the new litter left after each busy weekend. Pilot zones get Athar bags and tags; control zones get nothing extra. Method: docs/how-we-measure.md.') + '</p>' +
       '<div class="card" id="result"><div class="row" style="justify-content:space-between"><h2 style="margin:0">' + T('Result') + '</h2><a class="btn" href="#/evidence">' + T('Evidence report for judges →') + '</a></div>' + verdict + '</div>' +
       '<div class="card"><table>' + th(['Zone', 'Arm', '#Size', '#Counts', '#Baseline /1000m²', '#After /1000m²', '#Change']) +
       (zrows || '<tr><td colspan="7" class="muted">' + T('No zones yet.') + '</td></tr>') + '</table></div>' +
@@ -727,7 +727,7 @@
       (db.demo ? '<div class="note" style="margin-bottom:12px">' + T('DEMO DATA. Every number below is invented. Do not submit this report.') + '</div>' : '') +
       '<article class="report">' +
       '<header><div class="ar" lang="ar">أثر</div><h1>' + T('Athar: evidence report') + '</h1><p>' + T('Tatweer Hackathon · Track 1: Environment · generated {time}', { time: fmtTime(t) }) + '</p></header>' +
-      '<h2>' + T('What we protect, and what threatens it') + '</h2><p>' + T('The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of up to 64 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).') + '</p>' +
+      '<h2>' + T('What we protect, and what threatens it') + '</h2><p>' + T('The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of over 50 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).') + '</p>' +
       '<h2>' + T('What we built') + '</h2><p>' + T('Every camp is registered at check-in, gets numbered bags and a tag with a camp code, and pays a refundable deposit. Returning the bags is logged against the code. Camps that leave without returning bags go to a crew map ranked by risk, with the likely wind drift, so crews reach the plastic before it spreads. Camel owners and rangers report sightings on the same map. Works offline.') + '</p>' +
       '<h2>' + T('Evidence that it reduces the harm') + '</h2>' + verdictHTML(a) +
       '<table>' + th(['Zone', 'Arm', '#Baseline /1000 m²', '#New litter after /1000 m²']) + (zrows || '<tr><td colspan="4">' + T('No zones yet.') + '</td></tr>') + '</table>' +
