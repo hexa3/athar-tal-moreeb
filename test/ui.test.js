@@ -14,9 +14,12 @@ function boot(opts = {}) {
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(path.join(dir, f), 'utf8') + '</script>');
   const errors = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', url: 'https://example.github.io/athar-tal-moreeb/app/index.html', pretendToBeVisual: true,
+    runScripts: 'dangerously', url: 'https://example.github.io/athar-tal-moreeb/app/index.html' + (opts.hash || ''), pretendToBeVisual: true,
     beforeParse(w) {
       w.scrollTo = () => {}; w.confirm = () => true; w.prompt = () => '7'; w.print = () => {};
+      // the first-visit tour is tested on its own; skip it elsewhere
+      const ls = Object.assign({ 'athar.tour': '1' }, opts.ls);
+      for (const k in ls) if (ls[k] != null) w.localStorage.setItem(k, ls[k]);
       if (opts.fetch) w.fetch = opts.fetch;
       w.addEventListener('error', e => errors.push(e.message));
     }
@@ -143,4 +146,96 @@ test('crew briefing: AI draft in English and Arabic with share links', { skip },
   assert.match($('#brief .ai-out').textContent, /TM-AAAA/);
   assert.ok($('#brief .ai-out a[href^="https://wa.me/?text="]'));
   assert.deepStrictEqual(errors, []);
+});
+
+// ---------- Arabic ----------
+const { I18N } = require('../app/i18n.js');
+const tick = () => new Promise(r => setTimeout(r, 30));
+// the longest literal run of each English sentence; finding one on an Arabic screen means it was missed
+const english = Object.keys(I18N.AR)
+  .map(k => k.replace(/<[^>]+>/g, '').split(/\{\w+\}/).sort((a, b) => b.length - a.length)[0].trim())
+  .filter(k => k.split(' ').length >= 3 && !/ش/.test(k));
+const untranslated = text => english.filter(k => text.includes(k));
+
+test('Arabic: right to left, every screen translated, full camp flow', { skip }, () => {
+  const { w, go, $, $$, set, submit, errors } = boot({ ls: { 'athar.lang': 'ar' } });
+  assert.strictEqual(w.document.documentElement.dir, 'rtl');
+  assert.strictEqual(w.document.documentElement.lang, 'ar');
+  assert.strictEqual($('#nav a[href="#/checkin"]').textContent, 'التسجيل');
+  assert.match(w.document.title, /أثر/);
+  go('#/checkin');
+  set($('#f'), 'name', 'مخيم الاختبار'); submit($('#f'));
+  assert.match($('.tag').textContent, /اكتبوا الرمز/);
+  assert.match($('.tag').textContent, /Shukran from the camels/, 'the tag keeps English underneath');
+  const code = $('.tag .code').textContent;
+  go('#/return/' + code); submit($('#ret'));
+  assert.match($('.toon-note.cheer').textContent, /أُعيدت كل الأكياس/);
+  go('#/data'); $('#demo').click(); go('#/crew');
+  assert.match($('.legend').textContent, /غادر دون إعادة/);
+  assert.match($$('#queue td')[1].textContent, /مخيم /, 'demo camps get Arabic names');
+  go('#/survey');
+  assert.match($('.headline').textContent, /المناطق التجريبية فيها مخلّفات جديدة أقل بنسبة \d+%/);
+  assert.match($('#view').textContent, /اختبار تبديل دقيق \(70 ترتيباً\)/);
+  for (const r of ['#/checkin', '#/return', '#/crew', '#/survey', '#/report', '#/tests', '#/data', '#/evidence', '#/tag/' + code]) {
+    go(r);
+    assert.deepStrictEqual(untranslated($('#view').textContent + $('header').textContent + $('footer').textContent), [], 'English left on ' + r);
+  }
+  assert.deepStrictEqual(errors, []);
+});
+
+test('language button switches the whole app both ways and remembers it', { skip }, () => {
+  const { w, go, $ } = boot();
+  go('#/crew');
+  assert.strictEqual(w.document.documentElement.dir, 'ltr');
+  assert.strictEqual($('#langBtn').textContent, 'العربية');
+  $('#langBtn').click();
+  assert.strictEqual(w.document.documentElement.dir, 'rtl');
+  assert.strictEqual($('h1').textContent, 'توجيه فريق التنظيف');
+  assert.strictEqual($('#langBtn').textContent, 'English');
+  assert.strictEqual(w.localStorage.getItem('athar.lang'), 'ar');
+  $('#langBtn').click();
+  assert.strictEqual($('h1').textContent, 'Crew dispatch');
+  assert.strictEqual(w.document.documentElement.dir, 'ltr');
+});
+
+// ---------- tour ----------
+test('tour: opens on first visit, picks a language, walks every screen', { skip }, async () => {
+  const { w, $, $$, errors } = boot({ ls: { 'athar.tour': null } });
+  assert.ok($('.tour.welcome'), 'welcome card on first visit');
+  $('.tour [data-lang="ar"]').click();
+  assert.strictEqual(w.document.documentElement.dir, 'rtl');
+  assert.match($('.tour-card h2').textContent, /أنا نجمة/);
+  assert.ok($('#tourDemo').checked, 'offers demo data when the phone is empty');
+  $('.tour [data-next]').click(); await tick();
+  assert.strictEqual($('h1').textContent, 'تسجيل المخيم');
+  assert.match($('.tour-count').textContent, /الخطوة 1 من 9/);
+  assert.ok($('#nav a[href="#/checkin"]').classList.contains('tour-tab'), 'nav tab is highlighted');
+  // in Arabic the left arrow goes forward
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft' })); await tick();
+  assert.strictEqual(w.location.hash, '#/return');
+  $('.tour [data-go="3"]').click(); await tick();
+  assert.strictEqual(w.location.hash, '#/crew');
+  assert.ok($('.map'), 'demo data was loaded, so the map shows');
+  // tapping a tab while touring moves the tour along with you
+  w.location.hash = '#/report'; await tick();
+  assert.strictEqual($('.tour-card h2').textContent, 'بلاغات البلاستيك');
+  $('.tour [data-back]').click(); await tick();
+  assert.strictEqual(w.location.hash, '#/survey');
+  for (let i = 0; i < 4; i++) { $('.tour [data-next]').click(); await tick(); }
+  assert.match($('.tour-card h2').textContent, /هذا كل شيء/);
+  assert.strictEqual($('.tour [data-next]').textContent, 'إنهاء');
+  $('.tour [data-next]').click();
+  assert.ok(!$('.tour'), 'tour closed');
+  assert.strictEqual(w.localStorage.getItem('athar.tour'), '1');
+  $('#tourBtn').click();
+  assert.ok($('.tour.welcome'), 'the Tour button replays it');
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.ok(!$('.tour'));
+  assert.strictEqual($$('.tour-tab').length, 0);
+  assert.deepStrictEqual(errors, []);
+});
+
+test('tour never covers a scanned bag tag', { skip }, () => {
+  const { $ } = boot({ ls: { 'athar.tour': null }, hash: '#/return/TM-AAAA' });
+  assert.ok(!$('.tour'));
 });
