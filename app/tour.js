@@ -24,7 +24,7 @@
     { route: 'tests', target: '#tf', title: 'User tests',
       body: 'Every session with a real person goes here: who, which task, did it work, what they said and what we changed.' },
     { route: 'data', target: '#export', title: 'Data',
-      body: 'No accounts. Each phone keeps its own records: export at the end of a shift and merge them here. Settings, the AI assistant and demo data live here too.' },
+      body: 'Each phone keeps its own records: export at the end of a shift and merge them here. Settings, the AI assistant and your account live here too.' },
     { target: '#tools', title: 'That is everything!', top: true,
       body: 'Switch between English and Arabic here any time. Press Tour to see this again. Yalla, let\'s keep the dunes clean.' }
   ];
@@ -131,14 +131,12 @@
     var camel = window.Toons ? window.Toons.camel(s.welcome ? { prop: 'heart' } : { head: true }) : '';
     var x = '<button type="button" class="tour-x" data-close aria-label="' + T('Close the tour') + '">×</button>';
     if (s.welcome) {
-      var empty = !(window.Athar && window.Athar.hasData());
       card.innerHTML = x + '<div class="tour-hero">' + camel + '</div>' +
         '<h2 id="tourTitle">' + T('Marhaba! I am Najma.') + '</h2>' +
         '<p>' + T('Athar links every camp at Tal Moreeb to the plastic it leaves, so it reaches a bin and not a camel. Let me show you where everything is. It takes about a minute.') + '</p>' +
         '<div class="tour-lang" role="group" aria-label="' + T('Language') + '">' +
         '<button type="button" data-lang="en" lang="en" aria-pressed="' + !rtl() + '">English</button>' +
         '<button type="button" data-lang="ar" lang="ar" aria-pressed="' + rtl() + '">العربية</button></div>' +
-        (empty ? '<label class="tour-demo"><input type="checkbox" id="tourDemo" checked> ' + T('Fill the screens with demo data (invented, labelled as demo)') + '</label>' : '') +
         '<div class="row tour-nav"><button type="button" data-next>' + T('Start the tour') + '</button><button type="button" class="ghost" data-close>' + T('Skip') + '</button></div>';
     } else {
       card.innerHTML = x + '<div class="tour-head">' + camel + '<div><span class="tour-count">' + T('Step {n} of {m}', { n: at, m: LAST }) + '</span>' +
@@ -156,8 +154,6 @@
     var back = card.querySelector('[data-back]'); if (back) back.onclick = function () { go(at - 1); };
     var next = card.querySelector('[data-next]');
     next.onclick = function () {
-      var d = document.getElementById('tourDemo');
-      if (d && d.checked && window.Athar) window.Athar.loadDemo();
       if (at === LAST) close(); else go(at + 1);
     };
     // bring the spotlit part into view, below the header when the screen allows
@@ -191,5 +187,6 @@
   var seen = false;
   try { seen = !!localStorage.getItem(DONE); } catch (e) {}
   var deep = /^#\/?[^/]+\/./.test(location.hash) || /^#\/?evidence/.test(location.hash);
-  if (!seen && !deep) start(0);
+  // and only once the visitor has signed in or chosen the demo
+  if (!seen && !deep && window.Account && window.Account.session && !window.Account.gateOpen) start(0);
 })();

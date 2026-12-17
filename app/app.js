@@ -4,7 +4,9 @@
   'use strict';
   var C = window.AtharCore;
   var I = window.I18N, T = I.t;
-  var KEY = 'athar.v1';
+  var ACC = window.Account;
+  // signed in: the real records; demo: sample records under their own key, so the two never mix
+  var KEY = ACC.key('athar.v1');
   var view = document.getElementById('view');
   var flashMsg = null, cheer = null;
   // Earlier versions shipped an invented default; a phone still holding it is treated as "not set yet".
@@ -28,6 +30,8 @@
   }
   var db = load();
   function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  // older versions loaded demo data into the real records; signed-in phones drop it
+  if (!ACC.isDemo() && db.demo) { var keepTests = db.tests; db = blank(); db.tests = keepTests; save(); }
 
   // ---------- helpers ----------
   function e(s) {
@@ -84,7 +88,7 @@
   // the default event line follows the screen language; a custom one is shown as typed
   function eventText() { var v = String(db.settings.event || '').trim(); return v || T(DEFAULT_EVENT); }
   function demoBanner() {
-    return db.demo ? '<div class="note noprint" style="margin-bottom:12px">' + T('<b>Demo data.</b> These camps and counts are invented to show how the tool works. Clear them in Data before the pilot.') + '</div>' : '';
+    return ''; // the demo bar at the top of every screen says when the data is sample data
   }
   function methodText(m) {
     if (!m || !isAr()) return m;
@@ -445,7 +449,7 @@
       '<p class="muted">' + T('Camps that left without returning their bags, ranked by bags still out, hours since departure, wind and nearness to camels. Go to the top of the list first, before wind spreads it.') + '</p>' +
       '<div class="stats">' +
       '<div class="stat"><b>' + s.camps + '</b><span>' + T('camps registered') + '</span></div>' +
-      '<div class="stat"><b>' + Math.round(s.returnRate * 100) + '%</b><span>' + T('bags returned ({a}/{b})', { a: s.bagsReturned, b: s.bagsIssued }) + '</span></div>' +
+      '<div class="stat"><b>' + (s.bagsIssued ? Math.round(s.returnRate * 100) + '%' : '—') + '</b><span>' + T('bags returned ({a}/{b})', { a: s.bagsReturned, b: s.bagsIssued }) + '</span></div>' +
       '<div class="stat"><b>' + T('{n} kg', { n: num(s.kgReturned, 0) }) + '</b><span>' + T('waste back for disposal') + '</span></div>' +
       '<div class="stat"><b>' + queue.length + '</b><span>' + T('sites to check') + '</span></div></div>' +
       '<form class="card row" id="wind"><label style="flex:1">' + T('Wind from') + '<select name="from">' + compassOptions(wind.from) + '</select></label>' +
@@ -562,7 +566,7 @@
   function verdictHTML(a) {
     if (!isFinite(a.afterDiff)) return '<span class="muted">' + T('Needs at least one pilot and one control zone with an "after" count.') + '</span>';
     var sig = a.p <= 0.05 ? T('This is unlikely to be chance.') : a.p <= 0.1 ? T('Suggestive, but more zones or weekends would make it firmer.') : T('Not yet distinguishable from chance: more zones or weekends needed.');
-    return (db.demo ? '<span class="demo-tag">' + T('Demo result, invented data') + '</span>' : '') + '<p class="headline">' + T('Pilot zones had <b>{pct} less</b> new litter than control zones.', { pct: pctTxt(a.reduction) }) + '</p>' +
+    return '<p class="headline">' + T('Pilot zones had <b>{pct} less</b> new litter than control zones.', { pct: pctTxt(a.reduction) }) + '</p>' +
       '<p>' + T('<b>{a}</b> items per 1,000 m² left in pilot zones vs <b>{b}</b> in control zones ({np} v {nc} zones).', { a: num(a.pilotAfter), b: num(a.controlAfter), np: a.nPilot, nc: a.nControl }) + ' ' +
       T('One-sided p = <b>{p}</b> by {method}; the smallest p this many zones can give is {min}.', { p: num(a.p, 3), method: e(methodText(a.method)), min: num(a.minP, 3) }) + ' ' + sig + '</p>' +
       (isFinite(a.pilotBaseline) && isFinite(a.controlBaseline) ? '<p class="muted">' + T('Balance check: before launch, pilot zones held {a} and control zones {b} items per 1,000 m².', { a: num(a.pilotBaseline), b: num(a.controlBaseline) }) +
@@ -724,16 +728,16 @@
     var trows = db.tests.map(function (x) { return '<tr><td>' + fmtTime(x.at) + '</td><td>' + e(T(x.role)) + '</td><td>' + e(T(x.task)) + '</td><td>' + e(T(x.result)) + '</td><td dir="auto">' + e(x.quote) + '</td><td dir="auto">' + e(x.change) + '</td></tr>'; }).join('');
     var done = db.tests.filter(function (x) { return x.result === 'completed'; }).length;
     return '<div class="noprint row" style="margin-bottom:12px"><button onclick="print()">' + T('Print / save as PDF') + '</button><a class="btn ghost" href="#/survey">' + T('Back') + '</a></div>' +
-      (db.demo ? '<div class="note" style="margin-bottom:12px">' + T('DEMO DATA. Every number below is invented. Do not submit this report.') + '</div>' : '') +
       '<article class="report">' +
-      '<header><div class="ar" lang="ar">أثر</div><h1>' + T('Athar: evidence report') + '</h1><p>' + T('Tatweer Hackathon · Track 1: Environment · generated {time}', { time: fmtTime(t) }) + '</p></header>' +
+      '<header><div class="ar" lang="ar">أثر</div><h1>' + T('Athar: evidence report') + '</h1><p>' + T('Tatweer Hackathon · Track 1: Environment · generated {time}', { time: fmtTime(t) }) + (db.demo ? ' · ' + T('sample data (demo)') : '') + '</p></header>' +
+      (!db.demo && !db.camps.length && !db.counts.length ? '<p class="lead">' + T('The field pilot at Tal Moreeb has not started yet. This report fills in by itself as camps check in, bags come back and zones are counted.') + '</p>' : '') +
       '<h2>' + T('What we protect, and what threatens it') + '</h2><p>' + T('The desert around Tal Moreeb and the camels and wildlife that graze it. The threat is plastic (bags, bottles, rope, food packaging) left at campsites during Liwa International Festival, carried by wind and eaten by camels. Plastic causes about 1% of camel deaths in the UAE, with masses of over 50 kg found in camel stomachs (Eriksen, Wernery et al., <i>Journal of Arid Environments</i>, 2021).') + '</p>' +
       '<h2>' + T('What we built') + '</h2><p>' + T('Every camp is registered at check-in, gets numbered bags and a tag with a camp code, and pays a refundable deposit. Returning the bags is logged against the code. Camps that leave without returning bags go to a crew map ranked by risk, with the likely wind drift, so crews reach the plastic before it spreads. Camel owners and rangers report sightings on the same map. Works offline.') + '</p>' +
       '<h2>' + T('Evidence that it reduces the harm') + '</h2>' + verdictHTML(a) +
       '<table>' + th(['Zone', 'Arm', '#Baseline /1000 m²', '#New litter after /1000 m²']) + (zrows || '<tr><td colspan="4">' + T('No zones yet.') + '</td></tr>') + '</table>' +
       '<h2>' + T('The scheme in numbers') + '</h2><div class="stats">' +
       '<div class="stat"><b>' + s.camps + '</b><span>' + T('camps registered') + '</span></div>' +
-      '<div class="stat"><b>' + Math.round(s.returnRate * 100) + '%</b><span>' + T('bags returned ({a} of {b})', { a: s.bagsReturned, b: s.bagsIssued }) + '</span></div>' +
+      '<div class="stat"><b>' + (s.bagsIssued ? Math.round(s.returnRate * 100) + '%' : '—') + '</b><span>' + T('bags returned ({a} of {b})', { a: s.bagsReturned, b: s.bagsIssued }) + '</span></div>' +
       '<div class="stat"><b>' + T('{n} kg', { n: num(s.kgReturned, 0) }) + '</b><span>' + T('waste returned for proper disposal') + '</span></div>' +
       '<div class="stat"><b>' + db.clears.length + '</b><span>' + T('abandoned sites cleared by crews ({n} items)', { n: items }) + '</span></div>' +
       '<div class="stat"><b>' + (isFinite(medH) ? T('{n} h', { n: num(medH, 0) }) : '—') + '</b><span>' + T('median time from camp leaving to crew clearing') + '</span></div>' +
@@ -750,7 +754,7 @@
 
   function emptyNote() {
     if (db.camps.length || db.counts.length) return '';
-    return toonNote(TOON.camel({ prop: 'heart' }), T('<b>Marhaba! I am Najma.</b> No data on this phone yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see camps, the crew map and the survey result (invented data, labelled as demo).') +
+    return toonNote(TOON.camel({ prop: 'heart' }), T('<b>Marhaba! I am Najma.</b> No camps on this phone yet. Register the first camp on the Check-in screen and everything else fills in from there.') +
       ' ' + T('New here? <a href="#" data-tour>Take the tour</a>.'), 'noprint');
   }
 
@@ -770,7 +774,17 @@
       '<label>' + T('Event and place (top of every tag)') + '<input name="event" dir="auto" placeholder="' + e(T(DEFAULT_EVENT)) + '" value="' + e(db.settings.event || '') + '"></label>' +
       '<button>' + T('Save settings') + '</button></form>' +
       aiSettingsHTML() +
-      '<div class="card"><h2 style="margin-top:0">' + T('Demo and reset') + '</h2><div class="row"><button class="ghost" id="demo">' + T('Load demo data') + '</button><button class="ghost" data-tour>' + T('Replay the tour') + '</button><button class="danger" id="wipe">' + T('Delete all data on this device') + '</button></div></div>';
+      accountHTML();
+  };
+  function accountHTML() {
+    var u = ACC.user();
+    return '<div class="card"><h2 style="margin-top:0">' + T('Account') + '</h2>' +
+      (ACC.isDemo() ? '<p class="muted">' + T('You are trying the demo. Its sample data is kept apart from real records.') + '</p>'
+        : '<p class="muted">' + T('Signed in as {n}. Records stay on this phone until you export them.', { n: '<bdi>' + e(u ? (u.email || u.name) : '') + '</bdi>' }) + '</p>') +
+      '<div class="row">' + (ACC.isDemo() ? '<button class="ghost" id="demo">' + T('Start the demo again') + '</button>' : '') +
+      '<button class="ghost" data-tour>' + T('Replay the tour') + '</button>' +
+      '<button class="ghost" id="signout">' + (ACC.isDemo() ? T('Leave the demo') : T('Sign out')) + '</button>' +
+      (ACC.isDemo() ? '' : '<button class="danger" id="wipe">' + T('Delete all data on this device') + '</button>') + '</div></div>';
   };
   function aiSettingsHTML() {
     var a = aiSettings();
@@ -846,11 +860,11 @@
       db.settings.event = o.event.trim() === T(DEFAULT_EVENT) ? '' : o.event.trim();
       save(); flash(T('Settings saved.')); render();
     };
-    document.getElementById('demo').onclick = function () {
-      if (db.camps.length && !confirm(T('Replace the data on this device with demo data?'))) return;
-      loadDemo(); flash(T('Demo data loaded.')); location.hash = '#/crew';
-    };
-    document.getElementById('wipe').onclick = function () {
+    var dm = document.getElementById('demo');
+    if (dm) dm.onclick = function () { loadDemo(); flash(T('The demo is back to its sample season.')); location.hash = '#/crew'; };
+    document.getElementById('signout').onclick = function () { ACC.signOut(); };
+    var wipe = document.getElementById('wipe');
+    if (wipe) wipe.onclick = function () {
       if (!confirm(T('Delete every camp, count and sighting on this device? Export first if you need them.'))) return;
       db = blank(); save(); flash(T('All data deleted.')); render();
     };
@@ -916,8 +930,6 @@
     I.apply();
     view.innerHTML = r(arg);
     if (r.bind) r.bind(arg);
-    var ld = document.getElementById('loadDemo');
-    if (ld) ld.onclick = function (ev) { ev.preventDefault(); loadDemo(); render(); };
     view.querySelectorAll('[data-tour]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); if (window.Tour) window.Tour.start(); }; });
     document.querySelectorAll('#nav a').forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('href') === '#/' + (name === 'tag' ? 'checkin' : name === 'evidence' ? 'survey' : name));
@@ -935,11 +947,13 @@
   // what the tour needs from the app
   window.Athar = {
     render: render,
-    hasData: function () { return db.camps.length > 0 || db.counts.length > 0; },
-    loadDemo: function () { loadDemo(); render(); }
+    hasData: function () { return db.camps.length > 0 || db.counts.length > 0; }
   };
   document.getElementById('langBtn').onclick = function () { I.set(isAr() ? 'en' : 'ar'); render(); };
 
+  // the demo opens with a sample season already in place
+  if (ACC.isDemo() && !db.camps.length && !db.counts.length) loadDemo();
   render();
+  ACC.mount({ lang: function () { return I.lang; }, setLang: function (l) { I.set(l); render(); } });
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js');
 })();

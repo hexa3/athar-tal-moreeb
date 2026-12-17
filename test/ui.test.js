@@ -9,6 +9,7 @@ try { ({ JSDOM } = require('jsdom')); } catch (e) { /* dev deps not installed */
 const skip = !JSDOM && 'run npm install to enable UI tests';
 const dir = path.join(__dirname, '..', 'app');
 
+const USER = { sub: '1001', name: 'Mariam Test', given: 'Mariam', email: 'mariam@example.com', picture: '' };
 function boot(opts = {}) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => '<script>' + fs.readFileSync(path.join(dir, f), 'utf8') + '</script>');
@@ -18,7 +19,9 @@ function boot(opts = {}) {
     beforeParse(w) {
       w.scrollTo = () => {}; w.confirm = () => true; w.prompt = () => '7'; w.print = () => {};
       // the first-visit tour is tested on its own; skip it elsewhere
-      const ls = Object.assign({ 'athar.tour': '1' }, opts.ls);
+      // signed in with Google unless the test says otherwise; opts.demo opens the demo instead
+      const session = opts.session !== undefined ? opts.session : opts.demo ? { mode: 'demo' } : { mode: 'google', user: USER };
+      const ls = Object.assign({ 'athar.tour': '1', 'athar.session': session && JSON.stringify(session) }, opts.ls);
       for (const k in ls) if (ls[k] != null) w.localStorage.setItem(k, ls[k]);
       if (opts.fetch) w.fetch = opts.fetch;
       w.addEventListener('error', e => errors.push(e.message));
@@ -68,9 +71,8 @@ test('scanning the tag QR opens that camp on the return screen', { skip }, () =>
 });
 
 test('demo: crew queue, survey result, evidence report', { skip }, () => {
-  const { go, $, $$, errors } = boot();
+  const { go, $, $$, errors } = boot({ demo: true });
   go('#/crew');
-  $('#loadDemo').click();
   assert.ok($$('[data-clear]').length > 3, 'priority list has sites');
   $$('[data-clear]')[0].click();
   assert.match($('.flash').textContent, /cleared, 7 items/);
@@ -78,7 +80,7 @@ test('demo: crew queue, survey result, evidence report', { skip }, () => {
   assert.match($('.headline').textContent, /Pilot zones had \d+% less new litter/);
   assert.match($('#view').textContent, /exact permutation test \(70 arrangements\)/);
   go('#/evidence');
-  assert.match($('.note').textContent, /DEMO DATA/);
+  assert.match($('.report header').textContent, /sample data \(demo\)/);
   assert.match($('.report').textContent, /abandoned sites cleared by crews \(7 items\)/);
   for (const r of ['#/checkin', '#/return', '#/report', '#/data', '#/tests', '#/nope']) go(r);
   assert.deepStrictEqual(errors, []);
@@ -97,11 +99,10 @@ test('live wind comes from Open-Meteo and moves the drift arrows', { skip }, asy
   assert.match(b.$('#wind').textContent, /Live from Open-Meteo/);
 });
 
-test('user tests are logged and survive loading demo data', { skip }, () => {
+test('user tests are logged and appear in the evidence report', { skip }, () => {
   const { go, $, set, submit } = boot();
   go('#/tests');
   set($('#tf'), 'quote', 'the code is easy to read'); submit($('#tf'));
-  go('#/checkin'); $('#loadDemo').click();
   go('#/evidence');
   assert.match($('.report').textContent, /1 logged session\(s\)/);
   assert.match($('.report').textContent, /the code is easy to read/);
@@ -138,9 +139,9 @@ test('AI assistant fills the sighting form from an Arabic message; a person stil
 
 test('crew briefing: AI draft in English and Arabic with share links', { skip }, async () => {
   const fetch = () => Promise.resolve({ status: 200, json: () => Promise.resolve({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ en: '1. TM-AAAA bags out', ar: '١. المخيم' }) }] }) });
-  const { w, go, $, errors } = boot({ fetch });
+  const { w, go, $, errors } = boot({ fetch, demo: true });
   w.localStorage.setItem('ai.v1', JSON.stringify({ proxy: 'https://proxy.example/ai' }));
-  go('#/crew'); $('#loadDemo').click(); go('#/crew');
+  go('#/crew');
   $('#brief .ai-go').click();
   await new Promise(r => setTimeout(r, 20));
   assert.match($('#brief .ai-out').textContent, /TM-AAAA/);
@@ -158,7 +159,7 @@ const english = Object.keys(I18N.AR)
 const untranslated = text => english.filter(k => text.includes(k));
 
 test('Arabic: right to left, every screen translated, full camp flow', { skip }, () => {
-  const { w, go, $, $$, set, submit, errors } = boot({ ls: { 'athar.lang': 'ar' } });
+  const { w, go, $, $$, set, submit, errors } = boot({ demo: true, ls: { 'athar.lang': 'ar' } });
   assert.strictEqual(w.document.documentElement.dir, 'rtl');
   assert.strictEqual(w.document.documentElement.lang, 'ar');
   assert.strictEqual($('#nav a[href="#/checkin"]').textContent, 'التسجيل');
@@ -200,12 +201,11 @@ test('language button switches the whole app both ways and remembers it', { skip
 
 // ---------- tour ----------
 test('tour: opens on first visit, picks a language, walks every screen', { skip }, async () => {
-  const { w, $, $$, errors } = boot({ ls: { 'athar.tour': null } });
+  const { w, $, $$, errors } = boot({ demo: true, ls: { 'athar.tour': null } });
   assert.ok($('.tour.welcome'), 'welcome card on first visit');
   $('.tour [data-lang="ar"]').click();
   assert.strictEqual(w.document.documentElement.dir, 'rtl');
   assert.match($('.tour-card h2').textContent, /أنا نجمة/);
-  assert.ok($('#tourDemo').checked, 'offers demo data when the phone is empty');
   $('.tour [data-next]').click(); await tick();
   assert.strictEqual($('h1').textContent, 'تسجيل المخيم');
   assert.match($('.tour-count').textContent, /الخطوة 1 من 9/);
@@ -215,7 +215,7 @@ test('tour: opens on first visit, picks a language, walks every screen', { skip 
   assert.strictEqual(w.location.hash, '#/return');
   $('.tour [data-go="3"]').click(); await tick();
   assert.strictEqual(w.location.hash, '#/crew');
-  assert.ok($('.map'), 'demo data was loaded, so the map shows');
+  assert.ok($('.map'), 'the demo season is on the map');
   // tapping a tab while touring moves the tour along with you
   w.location.hash = '#/report'; await tick();
   assert.strictEqual($('.tour-card h2').textContent, 'بلاغات البلاستيك');
@@ -265,29 +265,82 @@ test('tags carry only what the team set: no invented return points; bags and eve
   assert.deepStrictEqual(errors, []);
 });
 
-test('first visit offers demo data, and it fills every screen with a labelled example season', { skip }, () => {
-  // reachable from the tour's welcome card on a fresh phone, ticked by default
-  const t = boot({ ls: { 'athar.tour': null } });
-  assert.ok(t.$('#tourDemo').checked);
-  assert.ok(t.w.Tour.steps.some(s => /demo data/.test(s.body || '')), 'the tour mentions demo data');
-  // and from the yellow note on the first screen, without the tour
-  const { go, $, $$, errors } = boot();
-  go('#/checkin');
-  assert.match($('#view').textContent, /Load demo data/);
-  $('#loadDemo').click();
+// ---------- sign-in: Google or the demo ----------
+// an ID token shaped like Google's (the app reads who you are from it; Google checks it on its side)
+function idToken(claims) {
+  const b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return b({ alg: 'RS256' }) + '.' + b(Object.assign({ sub: '2002', name: 'Saeed Al Mansoori', given_name: 'Saeed', email: 'saeed@example.com', aud: 'test-client', exp: Date.now() / 1000 + 600 }, claims)) + '.sig';
+}
+
+test('first visit asks to sign in with Google or try the demo; the demo fills every screen with sample data', { skip }, () => {
+  const fresh = boot({ session: null, ls: { 'athar.tour': null } });
+  assert.ok(fresh.$('#gate'), 'the sign-in screen comes first');
+  assert.ok(fresh.$('#gate #gbtn'), 'room for the Google button');
+  assert.match(fresh.$('#gate').textContent, /Try the demo/);
+  assert.ok(!fresh.$('.tour'), 'the tour waits until you have chosen');
+  let reloaded = 0; fresh.w.Account.reload = () => { reloaded++; };
+  fresh.$('#tryDemo').click();
+  assert.strictEqual(reloaded, 1);
+  const saved = fresh.w.localStorage.getItem('athar.session');
+  assert.strictEqual(JSON.parse(saved).mode, 'demo');
+
+  // after the reload: the demo, with its tour
+  const t = boot({ session: null, ls: { 'athar.session': saved, 'athar.tour': null } });
+  assert.ok(!t.$('#gate'));
+  assert.ok(t.$('.tour.welcome'), 'the tour opens once you are in');
+  const { go, $, $$, w, errors } = boot({ session: null, ls: { 'athar.session': saved } });
+  assert.match($('#demoBar').textContent, /Demo mode: sample data/);
+  assert.match($('#acct').textContent, /Demo/);
   const filled = {
-    '#/checkin': () => $$('#view table tr').length > 5,                // latest camps
+    '#/checkin': () => $$('#view table tr').length > 5,
     '#/return': () => /Recent returns/.test($('#view').textContent),
-    '#/crew': () => $$('#queue tr').length > 3 && !!$('.map'),          // priority list and map
-    '#/report': () => $$('#view table tr').length > 1,                 // sightings
-    '#/survey': () => !!$('.headline') && /Demo result, invented data/.test($('.demo-tag').textContent) && $$('#view table tr').length > 8
+    '#/crew': () => $$('#queue tr').length > 3 && !!$('.map'),
+    '#/report': () => $$('#view table tr').length > 1,
+    '#/survey': () => !!$('.headline') && $$('#view table tr').length > 8
   };
   for (const r in filled) {
     go(r);
     assert.ok(filled[r](), r + ' is filled');
-    assert.match($('.note').textContent, /Demo data\./, r + ' is labelled as demo');
+    assert.doesNotMatch($('#view').textContent, /invented|DEMO DATA|Do not submit|before the pilot/, r + ' reads as a finished app');
   }
   go('#/evidence');
-  assert.match($('.note').textContent, /DEMO DATA\. Every number below is invented/);
+  assert.match($('.report header').textContent, /sample data \(demo\)/, 'a printed demo report still says it is sample data');
+  assert.doesNotMatch($('#view').textContent, /DEMO DATA|Do not submit|invented/);
+  // demo records live apart from real ones
+  assert.ok(w.localStorage.getItem('athar.v1.demo'));
+  assert.strictEqual(w.localStorage.getItem('athar.v1'), null);
+  assert.deepStrictEqual(errors, []);
+});
+
+test('signing in with Google: your name in the header, real records only, sign out returns to the start', { skip }, () => {
+  const b = boot({ session: null });
+  let reloaded = 0; b.w.Account.reload = () => { reloaded++; };
+  b.w.Account._setClientId('test-client');
+  b.w.Account.handleCredential({ credential: idToken({ aud: 'someone-else' }) });
+  assert.strictEqual(reloaded, 0, 'a token for another app is refused');
+  assert.match(b.$('.gate-msg').textContent, /did not work/);
+  b.w.Account.handleCredential({ credential: idToken({ name: 'سعيد المنصوري', given_name: 'سعيد' }) });
+  assert.strictEqual(reloaded, 1);
+  const saved = JSON.parse(b.w.localStorage.getItem('athar.session'));
+  assert.strictEqual(saved.mode, 'google');
+  assert.strictEqual(saved.user.given, 'سعيد', 'Arabic names come through');
+
+  // a phone that loaded demo data under the real key in an older version gets a clean start
+  const old = { seq: 3, camps: [{ code: 'TM-AAAA' }], returns: [], zones: [], counts: [], reports: [], clears: [], tests: [], demo: true };
+  const { go, $, w, errors } = boot({ session: null, ls: { 'athar.session': JSON.stringify(saved), 'athar.v1': JSON.stringify(old) } });
+  assert.ok(!$('#gate'));
+  assert.ok(!$('#demoBar'), 'no demo bar when signed in');
+  assert.match($('#acct').textContent, /سعيد/);
+  go('#/checkin');
+  assert.match($('#view').textContent, /No camps on this phone yet/);
+  go('#/evidence');
+  assert.match($('.report').textContent, /The field pilot at Tal Moreeb has not started yet/);
+  assert.doesNotMatch($('.report').textContent, /sample data|NaN|undefined/);
+  go('#/data');
+  assert.match($('#view').textContent, /Signed in as saeed@example\.com/);
+  let out = 0; w.Account.reload = () => { out++; };
+  $('#signout').click();
+  assert.strictEqual(out, 1);
+  assert.strictEqual(w.localStorage.getItem('athar.session'), null);
   assert.deepStrictEqual(errors, []);
 });

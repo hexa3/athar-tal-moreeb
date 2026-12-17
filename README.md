@@ -30,10 +30,10 @@ Athar fixes both.
 
 ## Where Athar stands
 
-- **Working:** check-in with QR tags, bag returns, the crew map with live wind, sightings, the litter survey with its permutation test, and the evidence report. Every screen works in English and Arabic, and the app works offline. 30 automated tests pass, including end-to-end tests of the real page.
+- **Working:** check-in with QR tags, bag returns, the crew map with live wind, sightings, the litter survey with its permutation test, and the evidence report. Every screen works in English and Arabic, and the app works offline. 31 automated tests pass, including end-to-end tests of the real page.
 - **Tested with real people:** two people outside the team, a first-year university student and a cybersecurity student at a university in Al Ain, used Athar on their own phones in recorded video calls, one on 13 December and one on 14 December. Both found it easy to use. One would use it on their next camping trip, the other to report plastic bags they see.
 - **Changed because of them:** they told us most festival visitors won't use an app that isn't fully in Arabic, and that a first-time user needs to know what Athar is first. So we built a full Arabic version of every screen and a guided tour on first visit. Details: [docs/user-tests.md](docs/user-tests.md).
-- **Not started yet:** the field pilot at Tal Moreeb. There are no camp, bag or litter numbers yet. The crew map and survey show demo data only when you load it, and it is labelled as demo. The survey zones and the test that will measure the result are ready for the first count.
+- **Not started yet:** the field pilot at Tal Moreeb. There are no camp, bag or litter numbers yet. Signed-in volunteers see only real records. **Try the demo** opens a separate copy filled with a sample season, with a "Demo mode" bar on every screen. The survey zones and the test that will measure the result are ready for the first count.
 - **Estimated impact:** about 126 bags (about 500 kg) of camp waste brought back to the gate in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
 ## Partners we've contacted
@@ -42,7 +42,7 @@ On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Mad
 
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and follow the guided tour that opens on the first visit (replay it any time with **Tour** at the top). Leave **Fill the screens with demo data** ticked: every screen then shows an invented example season, labelled as demo. No field data exists yet.
+1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/). Sign in with Google, or press **Try the demo** to see every screen filled with a sample season (the demo keeps its data apart from real records, and a bar at the top says it is the demo). The guided tour opens next; replay it any time with **Tour** at the top.
 2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb.
 3. **Survey**: new litter in zones with Athar vs zones without, with an exact permutation test. **Evidence report** puts it all on one page.
 4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.
@@ -77,7 +77,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
 - **Works offline.** A service worker caches the app, and data is saved on the phone as it's entered. Signal on the dunes is patchy.
 - **Phones, not laptops.** Large inputs, one task per screen, printable tags.
-- **No accounts.** Each volunteer's phone keeps its records. At the end of a shift, export JSON and merge it on the coordinator's device (**Data → Import / merge**). CSV exports go straight into a spreadsheet.
+- **Sign in with Google, no server.** Signing in tells the app who is using the phone; the records stay on the phone. **Try the demo** keeps its sample data in a separate store. At the end of a shift, export JSON and merge it on the coordinator's device (**Data → Import / merge**). CSV exports go straight into a spreadsheet.
 - **Minimal personal data.** A phone number is optional and only used for a departure reminder.
 
 ## AI assistant (optional)

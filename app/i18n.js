@@ -62,8 +62,6 @@
     '(shamal)': '(رياح الشمال)',
 
     // ---- shared bits ----
-    '<b>Demo data.</b> These camps and counts are invented to show how the tool works. Clear them in Data before the pilot.':
-      '<b>بيانات للعرض.</b> هذه المخيمات والأعداد مختلَقة لتوضيح طريقة عمل الأداة. احذفها من صفحة البيانات قبل بدء التجربة.',
     'exact permutation test ({n} arrangements)': 'اختبار تبديل دقيق ({n} ترتيباً)',
     'permutation test ({n} shuffles)': 'اختبار تبديل ({n} خلطة)',
     'Share on WhatsApp': 'مشاركة عبر واتساب',
@@ -227,7 +225,6 @@
     'This is unlikely to be chance.': 'من غير المرجّح أن يكون هذا صدفة.',
     'Suggestive, but more zones or weekends would make it firmer.': 'مؤشر جيد، لكن المزيد من المناطق أو عطلات نهاية الأسبوع سيجعله أقوى.',
     'Not yet distinguishable from chance: more zones or weekends needed.': 'لا يمكن تمييزه عن الصدفة بعد: نحتاج إلى مناطق أو عطلات نهاية أسبوع أكثر.',
-    'Demo result, invented data': 'نتيجة تجريبية، بيانات مختلقة للتوضيح',
     'Pilot zones had <b>{pct} less</b> new litter than control zones.': 'المناطق التجريبية فيها مخلّفات جديدة <b>أقل بنسبة {pct}</b> من المناطق الضابطة.',
     '<b>{a}</b> items per 1,000 m² left in pilot zones vs <b>{b}</b> in control zones ({np} v {nc} zones).':
       '<b>{a}</b> قطعة لكل 1,000 م² تُركت في المناطق التجريبية مقابل <b>{b}</b> في المناطق الضابطة ({np} مقابل {nc} مناطق).',
@@ -318,7 +315,6 @@
 
     // ---- evidence report ----
     'Print / save as PDF': 'اطبع / احفظ PDF',
-    'DEMO DATA. Every number below is invented. Do not submit this report.': 'بيانات للعرض. كل الأرقام أدناه مختلَقة. لا تقدّم هذا التقرير.',
     'Athar: evidence report': 'أثر: تقرير الأدلة',
     'Tatweer Hackathon · Track 1: Environment · generated {time}': 'هاكاثون تطوير · المسار 1: البيئة · أُنشئ {time}',
     'What we protect, and what threatens it': 'ماذا نحمي، وما الذي يهدده',
@@ -348,8 +344,6 @@
       '<b>البيانات الخام:</b> ملفات CSV للمخيمات وعمليات الإرجاع وكل إحصاء، مع صور مؤرّخة لكل منطقة.',
 
     // ---- welcome note ----
-    '<b>Marhaba! I am Najma.</b> No data on this phone yet. <b>Reviewing the project?</b> <a href="#" id="loadDemo">Load demo data</a> to see camps, the crew map and the survey result (invented data, labelled as demo).':
-      '<b>مرحبا! أنا نجمة.</b> لا توجد بيانات على هذا الهاتف بعد. <b>تقيّم المشروع؟</b> <a href="#" id="loadDemo">حمّل بيانات العرض</a> لترى المخيمات وخريطة الفريق ونتيجة المسح (بيانات مختلَقة وموسومة بأنها للعرض).',
     'New here? <a href="#" data-tour>Take the tour</a>.': 'جديد هنا؟ <a href="#" data-tour>خذ جولة</a>.',
 
     // ---- data ----
@@ -372,8 +366,17 @@
     'Bags per camp': 'عدد الأكياس لكل مخيم',
     'Event and place (top of every tag)': 'المناسبة والمكان (أعلى كل بطاقة)',
     'Save settings': 'احفظ الإعدادات',
-    'Demo and reset': 'العرض وإعادة الضبط',
-    'Load demo data': 'حمّل بيانات العرض',
+    'Account': 'الحساب',
+    'Privacy': 'الخصوصية',
+    'You are trying the demo. Its sample data is kept apart from real records.': 'أنت تجرّب النسخة التجريبية. بياناتها النموذجية منفصلة عن السجلات الحقيقية.',
+    'Signed in as {n}. Records stay on this phone until you export them.': 'مسجّل باسم {n}. السجلات تبقى على هذا الجوال حتى تصدّرها.',
+    'Start the demo again': 'ابدأ النسخة التجريبية من جديد',
+    'Leave the demo': 'اخرج من النسخة التجريبية',
+    'Sign out': 'تسجيل الخروج',
+    'The demo is back to its sample season.': 'رجعت النسخة التجريبية لموسمها النموذجي.',
+    'sample data (demo)': 'بيانات نموذجية (تجربة)',
+    'The field pilot at Tal Moreeb has not started yet. This report fills in by itself as camps check in, bags come back and zones are counted.': 'التجربة الميدانية في تل مرعب لم تبدأ بعد. هذا التقرير يتعبّى بنفسه مع تسجيل المخيمات ورجوع الأكياس وعدّ المناطق.',
+    '<b>Marhaba! I am Najma.</b> No camps on this phone yet. Register the first camp on the Check-in screen and everything else fills in from there.': '<b>مرحبا! أنا نجمة.</b> ما في مخيمات على هذا الجوال بعد. سجّل أول مخيم في شاشة تسجيل الوصول وكل شيء ثاني يتعبّى بعدها.',
     'Replay the tour': 'أعد الجولة',
     'Delete all data on this device': 'احذف كل البيانات على هذا الجهاز',
     'AI assistant': 'المساعد الذكي',
@@ -391,8 +394,6 @@
     'Merged {file}.': 'تم دمج {file}.',
     'Could not read that file: {err}': 'تعذّرت قراءة الملف: {err}',
     'Settings saved.': 'تم حفظ الإعدادات.',
-    'Replace the data on this device with demo data?': 'استبدال البيانات على هذا الجهاز ببيانات العرض؟',
-    'Demo data loaded.': 'تم تحميل بيانات العرض.',
     'Delete every camp, count and sighting on this device? Export first if you need them.': 'حذف كل المخيمات والإحصاءات والبلاغات على هذا الجهاز؟ صدّرها أولاً إن كنت تحتاج إليها.',
     'All data deleted.': 'تم حذف كل البيانات.',
 
@@ -401,7 +402,6 @@
     'Athar links every camp at Tal Moreeb to the plastic it leaves, so it reaches a bin and not a camel. Let me show you where everything is. It takes about a minute.':
       'يربط أثر كل مخيم في تل مرعب بالبلاستيك الذي يتركه، ليصل إلى الحاوية لا إلى معدة ناقة. دعني أريك أين كل شيء. لن يستغرق ذلك أكثر من دقيقة.',
     'Language': 'اللغة',
-    'Fill the screens with demo data (invented, labelled as demo)': 'املأ الشاشات ببيانات العرض (مختلَقة وموسومة بأنها للعرض)',
     'Start the tour': 'ابدأ الجولة',
     'Skip': 'تخطَّ',
     'Next': 'التالي',
@@ -424,8 +424,8 @@
       'يبلّغ ملّاك الإبل والحرّاس عن البلاستيك في الصحراء المفتوحة. وتستطيع نجمة ملء هذا النموذج من رسالة واتساب بالعربية.',
     'Every session with a real person goes here: who, which task, did it work, what they said and what we changed.':
       'تُسجَّل هنا كل جلسة مع شخص حقيقي: من، وأي مهمة، وهل نجحت، وماذا قال، وماذا غيّرنا.',
-    'No accounts. Each phone keeps its own records: export at the end of a shift and merge them here. Settings, the AI assistant and demo data live here too.':
-      'لا حسابات. يحتفظ كل هاتف بسجلاته: صدّرها في نهاية المناوبة وادمجها هنا. وهنا أيضاً الإعدادات والمساعد الذكي وبيانات العرض.',
+    'Each phone keeps its own records: export at the end of a shift and merge them here. Settings, the AI assistant and your account live here too.':
+      'يحتفظ كل هاتف بسجلاته: صدّرها في نهاية المناوبة وادمجها هنا. وهنا أيضاً الإعدادات والمساعد الذكي وحسابك.',
     'That is everything!': 'هذا كل شيء!',
     'Switch between English and Arabic here any time. Press Tour to see this again. Yalla, let\'s keep the dunes clean.':
       'بدّل بين العربية والإنجليزية من هنا في أي وقت. واضغط "جولة" لتشاهدها مرة أخرى. يلا، لنحافظ على نظافة الكثبان.'
