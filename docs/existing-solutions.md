@@ -15,6 +15,6 @@ Plastic left at desert camps around Tal Moreeb is a known problem, and several p
 - **Each camp is linked to its own numbered bags.** A camp code and QR tag at check-in, and an AED 20 refundable deposit plus a raffle ticket when the bags come back. Responsibility becomes visible.
 - **Crews go where the plastic went.** Camps that left without returning bags are ranked by bags still out, hours since leaving, wind and nearness to camel grazing, with the likely wind drift drawn on the map.
 - **Proof built in.** Fixed survey zones, with Athar versus without, with an exact permutation test, so the effect can be measured instead of assumed.
-- **Made for the dunes.** Works offline on volunteers' phones, with no accounts and no server.
+- **Made for the dunes.** Works offline on volunteers' phones, with Google sign-in and no server.
 
 Athar works with the efforts above, not against them: Tadweer's teams or volunteer groups could run the collection points and use the crew map.
