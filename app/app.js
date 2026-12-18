@@ -755,6 +755,7 @@
   function emptyNote() {
     if (db.camps.length || db.counts.length) return '';
     return toonNote(TOON.camel({ prop: 'heart' }), T('<b>Marhaba! I am Najma.</b> No camps on this phone yet. Register the first camp on the Check-in screen and everything else fills in from there.') +
+      ' ' + T('Just looking around? <a href="#" data-demo>Try the demo</a> to see a sample season.') +
       ' ' + T('New here? <a href="#" data-tour>Take the tour</a>.'), 'noprint');
   }
 

@@ -20,7 +20,7 @@ Both sessions were recorded, and each tester wrote their own feedback for Milest
 
 ## Not tested yet
 
-The field pilot at Tal Moreeb has not started, so no camp, bag or survey numbers exist yet. The crew map and survey show demo data only when someone presses **Load demo data**, and it is labelled as demo on every screen. The survey zones and the permutation test are ready for the first count ([how-we-measure.md](how-we-measure.md)).
+The field pilot at Tal Moreeb has not started, so no camp, bag or survey numbers exist yet. Signed-in volunteers see only real records. **Try the demo**, on the first screen, opens a separate copy filled with a sample season, with a "Demo mode" bar at the top of every screen. The survey zones and the permutation test are ready for the first count ([how-we-measure.md](how-we-measure.md)).
 
 ## Adding a session
 

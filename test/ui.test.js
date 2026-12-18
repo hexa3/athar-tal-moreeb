@@ -277,6 +277,8 @@ test('first visit asks to sign in with Google or try the demo; the demo fills ev
   assert.ok(fresh.$('#gate'), 'the sign-in screen comes first');
   assert.ok(fresh.$('#gate #gbtn'), 'room for the Google button');
   assert.match(fresh.$('#gate').textContent, /Try the demo/);
+  assert.ok(fresh.$('#tryDemo').compareDocumentPosition(fresh.$('#gbtn')) & 4, 'Try the demo comes first, above Google sign-in');
+  assert.ok(!fresh.$('#tryDemo').classList.contains('ghost'), 'and it is the main button');
   assert.ok(!fresh.$('.tour'), 'the tour waits until you have chosen');
   let reloaded = 0; fresh.w.Account.reload = () => { reloaded++; };
   fresh.$('#tryDemo').click();
@@ -333,6 +335,11 @@ test('signing in with Google: your name in the header, real records only, sign o
   assert.match($('#acct').textContent, /سعيد/);
   go('#/checkin');
   assert.match($('#view').textContent, /No camps on this phone yet/);
+  const e2 = boot({ session: saved });
+  let toDemo = 0; e2.w.Account.reload = () => { toDemo++; };
+  e2.go('#/checkin'); e2.$('#view [data-demo]').click();
+  assert.strictEqual(toDemo, 1, 'an empty screen offers the demo');
+  assert.strictEqual(JSON.parse(e2.w.localStorage.getItem('athar.session')).mode, 'demo');
   go('#/evidence');
   assert.match($('.report').textContent, /The field pilot at Tal Moreeb has not started yet/);
   assert.doesNotMatch($('.report').textContent, /sample data|NaN|undefined/);

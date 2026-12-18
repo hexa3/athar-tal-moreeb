@@ -42,7 +42,7 @@ On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Mad
 
 ## Two-minute tour for judges
 
-1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/). Sign in with Google, or press **Try the demo** to see every screen filled with a sample season (the demo keeps its data apart from real records, and a bar at the top says it is the demo). The guided tour opens next; replay it any time with **Tour** at the top.
+1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and press **Try the demo**, the big button on the first screen. Every screen fills with a sample season, a "Demo mode" bar sits at the top, and the guided tour opens (replay it any time with **Tour**). **Continue with Google** is for real volunteers: it opens an empty app until the pilot starts.
 2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb.
 3. **Survey**: new litter in zones with Athar vs zones without, with an exact permutation test. **Evidence report** puts it all on one page.
 4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.

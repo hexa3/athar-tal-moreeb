@@ -392,3 +392,5 @@ body.gated { overflow: hidden; }
 .demo-bar { position: sticky; top: 0; z-index: 40; background: var(--butter); border-bottom: 2px solid var(--butter-d); padding: 7px 14px; text-align: center; font-weight: 700; font-size: 14px; }
 .demo-bar .linkish { padding: 0 4px; font-size: 14px; }
 @media print { .gate, .demo-bar, #acct { display: none !important; } }
+.gate button.gate-demo { font-size: 20px; padding: 14px 18px 12px; margin-top: 6px; }
+.gate-why { color: var(--muted); font-size: 15px; margin: 0 auto 10px; max-width: 340px; }
