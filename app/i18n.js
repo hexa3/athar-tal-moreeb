@@ -368,6 +368,7 @@
     'Save settings': 'احفظ الإعدادات',
     'Account': 'الحساب',
     'Privacy': 'الخصوصية',
+    'This tag was printed from the demo. <a href="#" data-demo>Try the demo</a> to see this camp.': 'هذي البطاقة مطبوعة من النسخة التجريبية. <a href="#" data-demo>جرّب النسخة التجريبية</a> حتى تشوف هذا المخيم.',
     'Just looking around? <a href="#" data-demo>Try the demo</a> to see a sample season.': 'تبي تتفرّج بس؟ <a href="#" data-demo>جرّب النسخة التجريبية</a> وشوف موسمًا نموذجيًا.',
     'You are trying the demo. Its sample data is kept apart from real records.': 'أنت تجرّب النسخة التجريبية. بياناتها النموذجية منفصلة عن السجلات الحقيقية.',
     'Signed in as {n}. Records stay on this phone until you export them.': 'مسجّل باسم {n}. السجلات تبقى على هذا الجوال حتى تصدّرها.',

@@ -312,6 +312,23 @@ test('first visit asks to sign in with Google or try the demo; the demo fills ev
   assert.ok(w.localStorage.getItem('athar.v1.demo'));
   assert.strictEqual(w.localStorage.getItem('athar.v1'), null);
   assert.deepStrictEqual(errors, []);
+
+  // a tag printed from the demo carries ?demo: scanning it on a new phone opens that camp in the demo
+  const d = boot({ demo: true });
+  const code = JSON.parse(d.w.localStorage.getItem('athar.v1.demo')).camps[0].code, made = [], svg = d.w.QR.svg;
+  d.w.QR.svg = u => { made.push(u); return svg(u); };
+  d.go('#/tag/' + code);
+  assert.strictEqual(made.at(-1), 'https://example.github.io/athar-tal-moreeb/app/index.html?demo#/return/' + code);
+  const phone = boot({ session: null, hash: '?demo#/return/' + code });
+  assert.ok(!phone.$('#gate'), 'no sign-in screen for a demo tag');
+  assert.strictEqual(JSON.parse(phone.w.localStorage.getItem('athar.session')).mode, 'demo');
+  assert.strictEqual(phone.w.location.search, '', 'the ?demo is tidied away');
+  assert.match(phone.$('#view').textContent, new RegExp(code + '.*still out'));
+  assert.ok(phone.$('#demoBar'));
+  const real = boot({ hash: '?demo#/return/' + code });
+  assert.match(real.$('#view').textContent, /printed from the demo/);
+  assert.strictEqual(JSON.parse(real.w.localStorage.getItem('athar.session')).mode, 'google', 'a signed-in volunteer stays signed in');
+  assert.deepStrictEqual([...d.errors, ...phone.errors, ...real.errors], []);
 });
 
 test('signing in with Google: your name in the header, real records only, sign out returns to the start', { skip }, () => {

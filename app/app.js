@@ -273,7 +273,7 @@
       '<div class="muted">' + e(eventText()) + '</div>' +
       (ar ? '<div class="ar">رمز المخيم · <span lang="en">Camp code</span></div>' : '<div class="ar" lang="ar" dir="rtl">رمز المخيم</div>') +
       '<div class="code" dir="ltr">' + e(c.code) + '</div>' +
-      '<div class="tagqr">' + window.QR.svg(location.href.split('#')[0] + '#/return/' + c.code) + '</div>' +
+      '<div class="tagqr">' + window.QR.svg(ACC.linkBase() + '#/return/' + c.code) + '</div>' +
       '<div class="small">' + (ar ? 'يمسحه المتطوع عند تسليم الأكياس · <span lang="en">Collection point volunteers scan this to log your bags</span>'
         : 'Collection point volunteers scan this to log your bags · <span lang="ar">يمسحه المتطوع عند تسليم الأكياس</span>') + '</div>' +
       '<div><b>' + e(c.name) + '</b> · ' + T('{n} bags', { n: c.bagsIssued }) + '</div>' +
@@ -291,7 +291,8 @@
     }).join('');
     var body;
     if (!c) {
-      body = '<form class="card" id="look"><label>' + T('Camp code on the bag or tag') + '<input name="code" class="big" dir="ltr" autocomplete="off" placeholder="TM-XXXX" autofocus></label>' +
+      body = (code && ACC.demoLink && !ACC.isDemo() ? '<div class="note">' + T('This tag was printed from the demo. <a href="#" data-demo>Try the demo</a> to see this camp.') + '</div>' : '') +
+        '<form class="card" id="look"><label>' + T('Camp code on the bag or tag') + '<input name="code" class="big" dir="ltr" autocomplete="off" placeholder="TM-XXXX" autofocus></label>' +
         '<button>' + T('Find camp') + '</button></form>';
     } else {
       var st = C.campStatus(c, now());
