@@ -20,7 +20,7 @@ Athar fixes both.
 | | |
 |---|---|
 | Live app | https://hexa3.github.io/athar-tal-moreeb/app/ |
-| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1IelO7hl5m50hHmODZrAp4XChTJQXb0Ha/view?usp=sharing) |
+| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
