@@ -6,6 +6,8 @@
 
 Tatweer Hackathon · Track 1: Environment · "Protecting Al Dhafra's water and nature"
 
+**Judges: start with [JUDGES.md](JUDGES.md)**, the 3-minute path, proof, how it works and what is real.
+
 [**Open the live app**](https://hexa3.github.io/athar-tal-moreeb/app/) · [Demo video (2:39)](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf)
 
 <img src="docs/screenshots/hero.png" alt="Athar on a phone: camp check-in, the camp's QR tag, the crew map with the wind replay, and the survey result" width="100%">
@@ -29,6 +31,7 @@ Athar fixes both.
 
 | | |
 |---|---|
+| Guide for judges | [JUDGES.md](JUDGES.md) |
 | Live app | https://hexa3.github.io/athar-tal-moreeb/app/ |
 | Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
