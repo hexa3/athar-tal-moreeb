@@ -1,5 +1,5 @@
 // Cache the app shell so it opens on the dunes with no signal.
-var CACHE = 'athar-v10';
+var CACHE = 'athar-v11';
 var FILES = ['./', 'index.html', 'privacy.html', 'style.css', 'i18n.js', 'core.js', 'qr.js', 'toons.js', 'ai.js', 'account.js', 'wind.js', 'app.js', 'tour.js', 'manifest.webmanifest', 'icon.svg', 'fonts/fonts.css', 'fonts/baloo-latin.woff2', 'fonts/baloo-arabic.woff2', 'fonts/nunito-latin.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));

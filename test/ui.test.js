@@ -130,7 +130,7 @@ test('AI assistant fills the sighting form from an Arabic message; a person stil
   };
   const { w, go, $, $$, submit, errors } = boot({ fetch });
   go('#/report');
-  assert.match($('#sightAI').textContent, /off on this phone/, 'off until set up');
+  assert.doesNotMatch($('#sightAI').textContent, /off on this phone/, 'on by default through the team proxy');
   assert.ok($('.toon-note .toon'), 'cartoon camel on the page');
   w.localStorage.setItem('ai.v1', JSON.stringify({ key: 'sk-test' }));
   go('#/report');

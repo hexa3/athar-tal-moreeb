@@ -841,7 +841,7 @@
   function aiSettingsHTML() {
     var a = aiSettings();
     return '<form class="card" id="aiset"><div class="assist-head">' + TOON.camel({ head: true }) + '<div><h2 style="margin:0">' + T('AI assistant') + '</h2>' +
-      '<span class="muted small">' + T('Najma reads free-text sightings (Arabic or English) and writes crew briefings. A person checks every answer before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Athar does not.') + '</span></div></div>' +
+      '<span class="muted small">' + T('Najma reads free-text sightings (Arabic or English) and writes crew briefings. A person checks every answer before it is saved or sent. Uses an open model on Groq through the team proxy, or Claude by Anthropic with your own key. Needs internet; the rest of Athar does not.') + '</span></div></div>' +
       '<div class="grid" style="grid-template-columns:1fr"><label>' + T('Anthropic API key') + '<input name="key" type="password" dir="ltr" autocomplete="off" placeholder="sk-ant-…" value="' + e(a.key) + '"></label>' +
       '<label>' + T('or team proxy URL') + '<input name="proxy" type="url" dir="ltr" placeholder="https://athar-ai.example.workers.dev" value="' + e(a.proxy) + '"></label></div>' +
       '<p class="muted small">' + T('The key stays on this phone and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).') + '</p>' +

@@ -389,8 +389,8 @@
     'Replay the tour': 'أعد الجولة',
     'Delete all data on this device': 'احذف كل البيانات على هذا الجهاز',
     'AI assistant': 'المساعد الذكي',
-    'Najma reads free-text sightings (Arabic or English) and writes crew briefings. A person checks every answer before it is saved or sent. Uses Claude by Anthropic. Needs internet; the rest of Athar does not.':
-      'تقرأ نجمة البلاغات المكتوبة بحرية (بالعربية أو الإنجليزية) وتكتب رسائل الفريق. يراجع شخصٌ كل إجابة قبل حفظها أو إرسالها. يستخدم Claude من Anthropic. يحتاج إلى الإنترنت، وبقية أثر لا تحتاج إليه.',
+    'Najma reads free-text sightings (Arabic or English) and writes crew briefings. A person checks every answer before it is saved or sent. Uses an open model on Groq through the team proxy, or Claude by Anthropic with your own key. Needs internet; the rest of Athar does not.':
+      'تقرأ نجمة البلاغات المكتوبة بحرية (بالعربية أو الإنجليزية) وتكتب رسائل الفريق. يراجع شخصٌ كل إجابة قبل حفظها أو إرسالها. يستخدم نموذجًا مفتوحًا على Groq عبر وسيط الفريق، أو Claude من Anthropic بمفتاحك الخاص. يحتاج إلى الإنترنت، وبقية أثر لا تحتاج إليه.',
     'Anthropic API key': 'مفتاح Anthropic API',
     'or team proxy URL': 'أو رابط خادم الفريق الوسيط',
     'The key stays on this phone and is sent only to api.anthropic.com. On shared or public devices use the team proxy instead (see proxy/README.md).':
