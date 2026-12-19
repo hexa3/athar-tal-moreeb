@@ -37,12 +37,12 @@ These screenshots were taken from the live app at https://hexa3.github.io/athar-
 | 7. Plastic sightings | 8. Survey result | 9. Evidence report |
 |:---:|:---:|:---:|
 | <img src="docs/judges/7-sightings.png" width="240" alt="Plastic sightings form"> | <img src="docs/judges/8-survey.png" width="240" alt="Survey result with permutation test, sample data"> | <img src="docs/judges/9-evidence-report.png" width="240" alt="One-page evidence report"> |
-| Camel owners and rangers log plastic found in the open desert. The optional AI box is shown switched off, as it is on the live app. | The survey analysis on **sample counts**: "64% less new litter" and p = 0.014 are computed from the demo's invented zones, not measured. | Everything on one printable page, marked "sample data (demo)" in its header. |
+| Camel owners and rangers log plastic found in the open desert. The **Say it in your own words** box above the form is the AI assistant (screens 11 and 12). | The survey analysis on **sample counts**: "64% less new litter" and p = 0.014 are computed from the demo's invented zones, not measured. | Everything on one printable page, marked "sample data (demo)" in its header. |
 
-| 10. Arabic |
-|:---:|
-| <img src="docs/judges/10-arabic.png" width="240" alt="Camp check-in in Arabic, right to left"> |
-| Every screen in Arabic, right to left. |
+| 10. Arabic | 11. AI: a sighting in your own words | 12. AI: crew briefing |
+|:---:|:---:|:---:|
+| <img src="docs/judges/10-arabic.png" width="240" alt="Camp check-in in Arabic, right to left"> | <img src="docs/judges/11-ai-sighting.png" width="240" alt="AI filled the sighting form from an Arabic message"> | <img src="docs/judges/12-ai-briefing.png" width="240" alt="AI crew briefing in English and Arabic"> |
+| Every screen in Arabic, right to left. | A real AI answer on the live app: an Arabic message about some 10 bags by a fence with animals grazing becomes a filled form (bags, 10, camel owner, animals present) plus what is still needed. A person checks it and presses Send. | A real AI answer: the top of the priority list and the wind turned into a WhatsApp briefing in English and Arabic. The camps are sample data. |
 
 ## How it works
 
@@ -64,7 +64,8 @@ flowchart LR
   GH["GitHub Pages<br/>static files"] -->|first load| SW
   APP -->|sign-in button| G["Google Identity Services<br/>(who is signed in; records are not sent)"]
   APP -->|Get live wind| OM["Open-Meteo API<br/>current wind at the camp centre"]
-  APP -.->|optional, off by default| AI["Claude API, directly or via proxy/ worker"]
+  APP -->|AI assistant: message text only| PX["Team proxy<br/>Cloudflare Worker, proxy/worker.js<br/>holds the key"]
+  PX --> GQ["Groq API<br/>openai/gpt-oss-120b"]
   APP -->|JSON export / import-merge, CSV| COORD["Coordinator's phone or spreadsheet"]
 ```
 
@@ -87,7 +88,7 @@ A camp's status (`active`, `returned`, `partial`, `missing`, `cleared`) is never
 
 ## Technical notes
 
-**Stack:** plain HTML, CSS and JavaScript, no framework and no build step. Static hosting on GitHub Pages. Google Identity Services for sign-in. Open-Meteo for live wind. Tests use Node's built-in test runner with jsdom. Optional AI: Claude API.
+**Stack:** plain HTML, CSS and JavaScript, no framework and no build step. Static hosting on GitHub Pages. Google Identity Services for sign-in. Open-Meteo for live wind. AI assistant: an open model (openai/gpt-oss-120b) on Groq, through a Cloudflare Worker that holds the key. Tests use Node's built-in test runner with jsdom. Optional AI: Claude API.
 
 **How the code is organised**
 
@@ -101,11 +102,11 @@ A camp's status (`active`, `returned`, `partial`, `missing`, `cleared`) is never
 | [app/account.js](app/account.js) | First screen: Continue with Google or Try the demo; keeps real and demo records under separate keys |
 | [app/i18n.js](app/i18n.js) | Arabic for every on-screen string |
 | [app/tour.js](app/tour.js) | Guided tour on the first visit |
-| [app/ai.js](app/ai.js) | Optional AI assistant (Claude), schema-constrained answers |
+| [app/ai.js](app/ai.js) | AI assistant client: schema-constrained answers through the team proxy |
 | [app/toons.js](app/toons.js) | Cartoon cut-outs as inline SVG |
 | [app/sw.js](app/sw.js) | Service worker: offline cache |
 | [app/privacy.html](app/privacy.html) | Privacy page |
-| [proxy/](proxy/) | Optional Cloudflare Worker that keeps an AI key off phones (not deployed) |
+| [proxy/](proxy/) | Cloudflare Worker, deployed at https://athar-ai.chimesufu.workers.dev: keeps the Groq key off phones and turns the app's request into a Groq call |
 | [test/](test/) | `core.test.js` (9), `ui.test.js` (14, the real page in jsdom), `ai.test.js` (5, AI replies mocked), `i18n.test.js` (3) |
 
 **Run it locally** (Python 3 for the static server):
@@ -161,7 +162,7 @@ Where to see it in the code:
 | Arabic version, guided tour | Live | Every screen. |
 | Works offline | Live | Service worker cache; checked in the browser, not on the dunes. |
 | JSON export, import/merge, CSV | Live | Not used in a real shift yet. |
-| AI assistant (sightings, crew briefing) | Planned | Built but **off** on the live app: no proxy is deployed and no key is set. The repo's tests use mocked replies. |
+| AI assistant (sightings, crew briefing) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic sighting and a crew briefing (screens 11 and 12). It only fills a form or drafts a message; a person checks it. The repo's automated tests use mocked replies. |
 | User tests | Live | Two people outside the team, in recorded video calls on 13 and 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Neither was a camper or volunteer at Tal Moreeb. |
 | Automated tests | Live | 31 tests, all passing on 19 December 2026. |
 
