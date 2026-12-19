@@ -171,7 +171,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team, on 13 and 14 December, and what we changed after them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
 - Outreach emails to Tadweer Group and ADNOC Schools on 17 December. No partnership: none has confirmed working with us.
-- A 3-minute demo video, linked at the top of this README.
+- A demo video (2:39), linked at the top of this README.
 - [docs/existing-solutions.md](docs/existing-solutions.md): a side-by-side of what each existing effort does, and the three parts only Athar puts together.
 - Demo crew map: a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb over the sample camps, clearly labelled as a simulation.
 - 31 automated tests, all passing.
