@@ -429,8 +429,56 @@
     if (!w.source) return '';
     if (w.source === 'live') return T('Live from Open-Meteo, {time}', { time: fmtTime(w.at) });
     if (w.source === 'hand') return T('Entered by hand {time}', { time: fmtTime(w.at) });
+    if (w.source === 'replay') return T('Simulation: real wind at Tal Moreeb on {time}, blowing over the sample camps', { time: uaeTime(w.at) });
     return w.source; // saved by an older version as plain text
   }
+  // ---------- demo: replay this festival's real wind (app/wind.js) over the sample camps ----------
+  var R = window.WindReplay, replayTimer = null;
+  function uaeTime(t) {
+    return new Date(t).toLocaleString(locale(), { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function replayAt(i) { return { from: R.from[i], speed: R.speed[i], source: 'replay', at: R.start + i * C.HOUR }; }
+  function replayIndex() {
+    var w = db.settings.wind, last = R.speed.length - 1;
+    return w.source === 'replay' ? Math.max(0, Math.min(last, Math.round((w.at - R.start) / C.HOUR))) : last;
+  }
+  function replayLabel(i) {
+    return uaeTime(R.start + i * C.HOUR) + ' · ' + T('wind {n} km/h from {dir}', { n: R.speed[i], dir: compassLabel(R.from[i]) });
+  }
+  function stopReplay() { if (replayTimer) { clearInterval(replayTimer); replayTimer = null; } }
+  function replayHTML() {
+    if (!ACC.isDemo() || !R) return '';
+    var i = replayIndex();
+    return '<div class="card" id="replay"><h3>' + T('Simulation: replay the real wind of this festival') + '</h3>' +
+      '<p class="muted small">' + T('Hourly wind at Tal Moreeb since the festival opened on 11 December, from the Open-Meteo weather model. Drag the slider or press Play: the drift arrows and the priority list follow the real wind over the sample camps.') + '</p>' +
+      '<div class="row"><button type="button" class="small" id="rplay">' + (replayTimer ? T('Pause') : T('Play')) + '</button>' +
+      '<input type="range" id="rhour" min="0" max="' + (R.speed.length - 1) + '" value="' + i + '" style="flex:1;min-width:160px" aria-label="' + e(T('Hour of the festival')) + '"></div>' +
+      '<div class="muted small" id="rlabel" aria-live="polite">' + replayLabel(i) + '</div></div>';
+  }
+  function bindReplay() {
+    var rh = document.getElementById('rhour');
+    if (!rh) return;
+    var last = R.speed.length - 1;
+    rh.oninput = function () {
+      stopReplay();
+      db.settings.wind = replayAt(+rh.value); save();
+      document.getElementById('rlabel').innerHTML = replayLabel(+rh.value);
+      document.getElementById('mapwrap').innerHTML = mapSVG();
+    };
+    rh.onchange = function () { render(); };
+    document.getElementById('rplay').onclick = function () {
+      if (replayTimer) { stopReplay(); return render(); }
+      var i = +rh.value >= last ? -1 : +rh.value;
+      replayTimer = setInterval(function () {
+        if (!/^#\/crew/.test(location.hash) || !ACC.isDemo()) return stopReplay();
+        i += 1;
+        if (i > last) { stopReplay(); return render(); }
+        db.settings.wind = replayAt(i); save(); render();
+      }, 200);
+      render();
+    };
+  }
+
   routes.crew = function () {
     var t = now(), wind = db.settings.wind;
     var s = C.schemeStats(db.camps, t);
@@ -457,7 +505,7 @@
       '<label style="flex:1">' + T('Wind speed (km/h)') + '<input name="speed" type="number" min="0" value="' + wind.speed + '"></label><button>' + T('Update wind') + '</button>' +
       '<button type="button" class="ghost" id="live">' + T('Get live wind') + '</button>' +
       (wind.source ? '<span class="muted small" style="flex-basis:100%">' + e(windSource(wind)) + '</span>' : '') + '</form>' +
-      mapSVG() +
+      replayHTML() + '<div id="mapwrap">' + mapSVG() + '</div>' +
       '<h2>' + T('Priority list') + '</h2><div class="card" id="queue">' + (rows ? '<table>' + th(['##', 'Camp', 'Status', '#Bags out', 'Left', 'Where', '#Risk', '']) + rows + '</table>'
         : toonNote(TOON.camel({ prop: 'heart' }), T('No camp has left bags unaccounted for. The dunes are clean!'))) + '</div>' +
       (rows ? assistHTML('brief', T('Crew briefing'), T('Najma turns the top of this list into a short WhatsApp message for the crew, in English and Arabic.'), { button: T('Write the briefing') }) : '');
@@ -491,9 +539,11 @@
     'Give the same message in English (en) and in clear, friendly Arabic suitable for the UAE (ar). Keep camp codes, numbers and directions exactly as given.';
   var BRIEF_SCHEMA = { type: 'object', properties: { en: { type: 'string' }, ar: { type: 'string' } }, required: ['en', 'ar'], additionalProperties: false };
   routes.crew.bind = function () {
+    bindReplay();
     var w = document.getElementById('wind');
-    w.onsubmit = function (ev) { ev.preventDefault(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0, source: 'hand', at: now() }; save(); render(); };
+    w.onsubmit = function (ev) { ev.preventDefault(); stopReplay(); var o = form(w); db.settings.wind = { from: (+o.from || 0) % 360, speed: +o.speed || 0, source: 'hand', at: now() }; save(); render(); };
     document.getElementById('live').onclick = function () {
+      stopReplay();
       var b = this; b.textContent = T('Fetching…');
       function fetchAt(lat, lon) {
         // Open-Meteo: free weather API, no key. Only the coordinates are sent.

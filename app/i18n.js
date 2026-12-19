@@ -174,6 +174,13 @@
     // ---- crew ----
     'Live from Open-Meteo, {time}': 'مباشرة من Open-Meteo، {time}',
     'Entered by hand {time}': 'أُدخلت يدوياً {time}',
+    'Simulation: real wind at Tal Moreeb on {time}, blowing over the sample camps': 'محاكاة: الرياح الحقيقية في تل مرعب يوم {time}، تهب على المخيمات التجريبية',
+    'Simulation: replay the real wind of this festival': 'محاكاة: أعد تشغيل الرياح الحقيقية لهذا المهرجان',
+    'Hourly wind at Tal Moreeb since the festival opened on 11 December, from the Open-Meteo weather model. Drag the slider or press Play: the drift arrows and the priority list follow the real wind over the sample camps.': 'رياح تل مرعب ساعة بساعة منذ افتتاح المهرجان في 11 ديسمبر، من نموذج الطقس Open-Meteo. حرّك المؤشر أو اضغط تشغيل: أسهم الانجراف وقائمة الأولوية تتبع الرياح الحقيقية فوق المخيمات التجريبية.',
+    'Hour of the festival': 'ساعة من المهرجان',
+    'wind {n} km/h from {dir}': 'رياح {n} كم/س من {dir}',
+    'Play': 'تشغيل',
+    'Pause': 'إيقاف مؤقت',
     'near grazing': 'قرب المرعى',
     'search {n} m downwind': 'ابحث على بُعد {n} م باتجاه الرياح',
     'no location': 'بلا موقع',

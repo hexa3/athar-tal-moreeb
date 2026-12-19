@@ -71,9 +71,22 @@ test('scanning the tag QR opens that camp on the return screen', { skip }, () =>
 });
 
 test('demo: crew queue, survey result, evidence report', { skip }, () => {
-  const { go, $, $$, errors } = boot({ demo: true });
+  const { w, go, $, $$, errors } = boot({ demo: true });
   go('#/crew');
   assert.ok($$('[data-clear]').length > 3, 'priority list has sites');
+  // the demo replays this festival's real wind (app/wind.js), labelled as a simulation
+  const W = require('../app/wind.js');
+  assert.strictEqual(W.speed.length, W.from.length);
+  assert.match($('#replay h3').textContent, /^Simulation: replay the real wind/);
+  const slider = $('#rhour'), arrow = () => $('.map line[marker-end="url(#arr)"]').getAttribute('x2');
+  const i = W.from.findIndex((f, k) => W.speed[k] >= 10 && f >= 120 && f <= 200); // a southerly hour, after the shamal
+  slider.value = '0'; slider.dispatchEvent(new w.Event('input'));
+  const before = arrow();
+  slider.value = String(i); slider.dispatchEvent(new w.Event('input'));
+  assert.notStrictEqual(arrow(), before, 'drift arrows follow the replayed wind');
+  slider.dispatchEvent(new w.Event('change'));
+  assert.match($('#wind').textContent, /Simulation: real wind at Tal Moreeb on .*, blowing over the sample camps/);
+  assert.match($('#rlabel').textContent, new RegExp('wind ' + W.speed[i] + ' km/h from'));
   $$('[data-clear]')[0].click();
   assert.match($('.flash').textContent, /cleared, 7 items/);
   go('#/survey');

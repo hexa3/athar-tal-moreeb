@@ -43,7 +43,7 @@ On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Mad
 ## Two-minute tour for judges
 
 1. Open the [live app](https://hexa3.github.io/athar-tal-moreeb/app/) and press **Try the demo**, the big button on the first screen. Every screen fills with a sample season, a "Demo mode" bar sits at the top, and the guided tour opens (replay it any time with **Tour**). **Continue with Google** is for real volunteers: it opens an empty app until the pilot starts.
-2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb.
+2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb. In the demo, a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb (since 11 December, from Open-Meteo's weather model) over the sample camps, so you can watch the arrows and the priority list change with the wind.
 3. **Survey**: new litter in zones with Athar vs zones without, with an exact permutation test. **Evidence report** puts it all on one page.
 4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.
 
@@ -123,6 +123,7 @@ npm test
 ```
 app/index.html       shell and navigation
 app/app.js           screens: check-in, tag, return, crew map, survey, sightings, user tests, evidence report, data
+app/wind.js          this festival's real hourly wind at Tal Moreeb, for the demo's Simulation slider
 app/core.js          pure logic: codes, camp status, risk, wind drift, survey analysis and permutation tests
 app/qr.js            QR encoder written for this project
 app/ai.js            optional AI assistant (Claude), schema-constrained answers
@@ -145,6 +146,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
 - Partners we've contacted, in [docs/partnership/](docs/partnership/).
 - A 3-minute demo video, linked at the top of this README.
+- Demo crew map: a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb over the sample camps, clearly labelled as a simulation.
 - 31 automated tests, all passing.
 
 ## Changes since check-in 2

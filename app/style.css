@@ -394,3 +394,6 @@ body.gated { overflow: hidden; }
 @media print { .gate, .demo-bar, #acct { display: none !important; } }
 .gate button.gate-demo { font-size: 20px; padding: 14px 18px 12px; margin-top: 6px; }
 .gate-why { color: var(--muted); font-size: 15px; margin: 0 auto 10px; max-width: 340px; }
+
+/* crew wind form: keep direction and speed readable on phones (long Arabic labels squeezed them to 43 px) */
+#wind > label { flex: 1 1 140px !important; }
