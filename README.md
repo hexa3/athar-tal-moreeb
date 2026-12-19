@@ -1,8 +1,18 @@
-# Athar أثر · camp plastic tracker for Tal Moreeb
+<div align="center">
 
-**Tatweer Hackathon · Track 1: Environment · "Protecting Al Dhafra's water and nature"**
+# Athar أثر
 
-**Live app:** https://hexa3.github.io/athar-tal-moreeb/app/
+**Every desert camp at Tal Moreeb, linked to the plastic it leaves.**
+
+Tatweer Hackathon · Track 1: Environment · "Protecting Al Dhafra's water and nature"
+
+[**Open the live app**](https://hexa3.github.io/athar-tal-moreeb/app/) · [Demo video (2:39)](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf)
+
+<img src="docs/screenshots/hero.png" alt="Athar on a phone: camp check-in, the camp's QR tag, the crew map with the wind replay, and the survey result" width="100%">
+
+<sub>Screens from the live app in demo mode (sample data), 19 December 2026. Press <b>Try the demo</b> to see the same.</sub>
+
+</div>
 
 | What we protect | What threatens it | How we will show Athar reduces the harm |
 |---|---|---|
@@ -46,6 +56,13 @@ On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Mad
 2. **Crew map**: camps that left without returning their bags, ranked by risk, with red arrows showing where the wind has likely carried the plastic. Press **Get live wind** for real wind at Tal Moreeb. In the demo, a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb (since 11 December, from Open-Meteo's weather model) over the sample camps, so you can watch the arrows and the priority list change with the wind.
 3. **Survey**: new litter in zones with Athar vs zones without, with an exact permutation test. **Evidence report** puts it all on one page.
 4. **Check-in**: register a camp and see the printable tag with its QR code. Scanning the QR code opens that camp on the **Return** screen.
+
+## More screens
+
+| Bag return | Crew priority list | Arabic, right to left |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/3-return.png" width="230" alt="Bag return screen for camp TM code, with bags and kg"> | <img src="docs/screenshots/5-priority.png" width="230" alt="Crew priority list ranked by risk"> | <img src="docs/screenshots/7-arabic.png" width="230" alt="Camp check-in in Arabic"> |
+| Scan the tag, log bags and kg, refund the deposit | Camps ranked by bags out, hours, wind and camels | Every screen in Arabic and English |
 
 ## How it works
 
@@ -133,7 +150,7 @@ app/sw.js            offline cache
 test/core.test.js    unit tests for core.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page (AI replies mocked)
-docs/                how we measure it, what already exists, AI tools used, pitch deck
+docs/                how we measure it, what already exists, AI tools used, pitch deck, screenshots
 ```
 
 ## Changes since Milestone 3
