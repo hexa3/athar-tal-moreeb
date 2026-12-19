@@ -99,7 +99,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
 | | |
 |---|---|
-| **Who runs it** | Gate and collection-point volunteers, with a clean-up crew using the crew map. This is our plan, not an agreement, and no one has agreed to run it: we have only emailed Tadweer Group and ADNOC Schools (outreach, see "Partnership"). Tadweer's engagement teams or a volunteer clean-up group could run the gate and the crew map with no changes to the app. |
+| **Who runs it** | Gate and collection-point volunteers, with a clean-up crew using the crew map. This is our plan; no organisation has committed yet. We have contacted Tadweer Group and ADNOC Schools (see "Partnership"). Tadweer's engagement teams or a volunteer clean-up group could run the gate and the crew map with no changes to the app. |
 | **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server and no database. Records stay on the volunteers' phones and are merged by file at the end of a shift. The AI assistant runs through the team's proxy on Groq and is the only part with a running cost, billed to the team's Groq key. |
 | **What it needs on the ground** | Per camp: 3 heavy bags and one printed tag. Per gate: a phone the volunteer already has and a printer for tags. Return points, bags per camp, deposit and the event line are all set in **Data → Settings**, so nothing on a tag is hard-coded. |
 | **Who pays** | Campers pay a refundable AED 20 deposit, returned with their bags. Unclaimed deposits go to the festival's clean-up effort (about AED 360 in our middle case, [estimated-impact.md](docs/estimated-impact.md)). Bags and tag printing are the only running costs. |

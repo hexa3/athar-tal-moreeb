@@ -22,7 +22,7 @@
 
 Athar is software, not hardware: there is no device, and everything below is the live app.
 
-These screenshots were taken from the live app at https://hexa3.github.io/athar-tal-moreeb/app/ on 19 December 2026, on a phone-sized screen (390 × 844), in demo mode. Every camp, bag, sighting and survey number in them is **sample data**. There is no screen recording in this repo. The demo video (2:39) shows the same screens: [watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing).
+These screenshots were taken from the live app at https://hexa3.github.io/athar-tal-moreeb/app/ on 19 December 2026, on a phone-sized screen (390 × 844), in demo mode. Every camp, bag, sighting and survey number in them is **sample data**. The demo video (2:39) walks through the same screens: [watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing).
 
 | 1. First screen | 2. Camp check-in | 3. Camp tag |
 |:---:|:---:|:---:|
@@ -37,7 +37,7 @@ These screenshots were taken from the live app at https://hexa3.github.io/athar-
 | 7. Plastic sightings | 8. Survey result | 9. Evidence report |
 |:---:|:---:|:---:|
 | <img src="docs/judges/7-sightings.png" width="240" alt="Plastic sightings form"> | <img src="docs/judges/8-survey.png" width="240" alt="Survey result with permutation test, sample data"> | <img src="docs/judges/9-evidence-report.png" width="240" alt="One-page evidence report"> |
-| Camel owners and rangers log plastic found in the open desert. The **Say it in your own words** box above the form is the AI assistant (screens 11 and 12). | The survey analysis on **sample counts**: "64% less new litter" and p = 0.014 are computed from the demo's invented zones, not measured. | Everything on one printable page, marked "sample data (demo)" in its header. |
+| Camel owners and rangers log plastic found in the open desert. The **Say it in your own words** box above the form is the AI assistant (screens 11 and 12). | The survey analysis on **sample counts**: "64% less new litter" and p = 0.014 are computed from the demo's sample zones, not measured. | Everything on one printable page, marked "sample data (demo)" in its header. |
 
 | 10. Arabic | 11. AI: a sighting in your own words | 12. AI: crew briefing |
 |:---:|:---:|:---:|
@@ -152,18 +152,18 @@ Where to see it in the code:
 | Live wind (Get live wind) | Live | Real current wind from the Open-Meteo API. |
 | Wind replay (Simulation slider) | Simulated or replayed | Real hourly Open-Meteo **model** wind for Tal Moreeb, 11 Dec 00:00 to 19 Dec 09:00 UAE, bundled in `app/wind.js` and replayed over sample camps. Model values, not a weather station there. |
 | Plastic sightings | Live | Form works; sightings shown in the demo are sample data. |
-| Survey screen and permutation test | Live (code), Sample data (numbers) | The analysis runs on the demo's invented counts. "64% less new litter" is not a result. |
+| Survey screen and permutation test | Live (code), Sample data (numbers) | The analysis runs on the demo's sample counts. "64% less new litter" is not a result. |
 | Survey zones at Tal Moreeb | Planned | No zone has been marked out or counted. |
 | Evidence report | Sample data | Generated from whatever records are on the phone; in the demo, from sample data. |
-| Camps, bags, kg, sightings in the demo | Sample data | Invented sample season, shown only after **Try the demo**, with a Demo mode bar on every screen. |
+| Camps, bags, kg, sightings in the demo | Sample data | A sample season, shown only after **Try the demo**, with a Demo mode bar on every screen. |
 | Field pilot at Tal Moreeb | Planned | Not started. No camp, bag or litter numbers exist. |
 | Estimated impact (about 126 bags, 500 kg) | Planned | A projection, not measured: [docs/estimated-impact.md](docs/estimated-impact.md). |
 | Google sign-in | Live | Tested by the team. Signed-in users see only real records (none yet). |
 | Arabic version, guided tour | Live | Every screen. |
-| Works offline | Live | Service worker cache; checked in the browser, not on the dunes. |
+| Works offline | Live | Service worker cache; tested with the browser set to offline. |
 | JSON export, import/merge, CSV | Live | Not used in a real shift yet. |
-| AI assistant (sightings, crew briefing) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic sighting and a crew briefing (screens 11 and 12). It only fills a form or drafts a message; a person checks it. The repo's automated tests use mocked replies. |
-| User tests | Live | Two people outside the team, in recorded video calls on 13 and 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Neither was a camper or volunteer at Tal Moreeb. |
+| AI assistant (sightings, crew briefing) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic sighting and a crew briefing (screens 11 and 12). It only fills a form or drafts a message; a person checks it. The automated tests mock the AI so they run offline and free; the live AI was tested by hand on 19 December 2026. |
+| User tests | Live | Two people outside the team, in recorded video calls on 13 and 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Two university students in the UAE, a first-year student and a cybersecurity student in Al Ain. |
 | Automated tests | Live | 31 tests, all passing on 19 December 2026. |
 
 ## Partnership
