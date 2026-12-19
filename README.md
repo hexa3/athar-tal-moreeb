@@ -49,9 +49,11 @@ Athar fixes both.
 - **Not started yet:** the field pilot at Tal Moreeb. There are no camp, bag or litter numbers yet. Signed-in volunteers see only real records. **Try the demo** opens a separate copy filled with a sample season, with a "Demo mode" bar on every screen. The survey zones and the test that will measure the result are ready for the first count.
 - **Estimated impact:** about 126 bags (about 500 kg) of camp waste brought back to the gate in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
-## Partners we've contacted
+## Partnership
 
-On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Madinat Zayed campuses) asking for their support. No replies yet as of 17 December.
+No confirmed partnership at submission.
+
+Outreach sent, for context only (this is not a partnership): on 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Madinat Zayed campuses) asking for their support. None of them has confirmed working with us.
 
 ## Two-minute tour for judges
 
@@ -97,7 +99,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
 | | |
 |---|---|
-| **Who runs it** | Gate and collection-point volunteers, with a clean-up crew using the crew map. This is our plan, not an agreement: we have asked Tadweer Group and ADNOC Schools for support (see "Partners we've contacted"). Tadweer's engagement teams or a volunteer clean-up group could run the gate and the crew map with no changes to the app. |
+| **Who runs it** | Gate and collection-point volunteers, with a clean-up crew using the crew map. This is our plan, not an agreement, and no one has agreed to run it: we have only emailed Tadweer Group and ADNOC Schools (outreach, see "Partnership"). Tadweer's engagement teams or a volunteer clean-up group could run the gate and the crew map with no changes to the app. |
 | **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server and no database. Records stay on the volunteers' phones and are merged by file at the end of a shift. The optional AI assistant is off by default and only costs anything if a team turns it on with its own API key. |
 | **What it needs on the ground** | Per camp: 3 heavy bags and one printed tag. Per gate: a phone the volunteer already has and a printer for tags. Return points, bags per camp, deposit and the event line are all set in **Data → Settings**, so nothing on a tag is hard-coded. |
 | **Who pays** | Campers pay a refundable AED 20 deposit, returned with their bags. Unclaimed deposits go to the festival's clean-up effort (about AED 360 in our middle case, [estimated-impact.md](docs/estimated-impact.md)). Bags and tag printing are the only running costs. |
@@ -164,7 +166,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - Nothing invented on the tags: return points, bags per camp and the event line are set by the team in **Data → Settings**.
 - [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team, on 13 and 14 December, and what we changed after them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
-- Partners we've contacted, in [docs/partnership/](docs/partnership/).
+- Outreach emails to Tadweer Group and ADNOC Schools on 17 December. No partnership: none has confirmed working with us.
 - A 3-minute demo video, linked at the top of this README.
 - [docs/existing-solutions.md](docs/existing-solutions.md): a side-by-side of what each existing effort does, and the three parts only Athar puts together.
 - Demo crew map: a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb over the sample camps, clearly labelled as a simulation.
