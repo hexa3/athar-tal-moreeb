@@ -10,6 +10,21 @@ Plastic left at desert camps around Tal Moreeb is a known problem, and several p
 | Litter apps such as Litterati and OpenLitterMap | People photograph and map litter they find, building open data | Map litter after it has been dropped; nobody is linked to it, and nothing prevents it |
 | Earlier camp clean-up drives, such as Dubai Municipality's at Al Warqa (Khaleej Times, 2011) | Hand out bags, place bins, educate campers | Rely on goodwill; no record of who returned what |
 
+## Side by side
+
+Each existing effort does part of the job. What none of them does is put the three parts together.
+
+| | Links a camp to its own waste | Gets the waste back before it leaves the camp | Tells crews where to look first |
+|---|---|---|---|
+| Tadweer's camp visits and awareness sessions | No | No | No |
+| Volunteer desert clean-ups | No | No | No: they arrive after the wind has spread it |
+| Abu Dhabi bag ban and bottle return machines | No | Bottles, in cities and shops only | No |
+| Litterati, OpenLitterMap | No | No | Maps litter people have already found |
+| Earlier camp clean-up drives (bags and bins) | No | Bags handed out, with no record of who returned them | No |
+| **Athar** | **Yes:** camp code, QR tag and numbered bags | **Yes:** AED 20 refundable deposit and a raffle ticket | **Yes:** camps ranked by risk, with the wind drift on the map |
+
+Athar also measures its own effect, comparing new litter in zones with and without it. That part is ready but has not run yet: the field pilot has not started.
+
 ## What is new in Athar
 
 - **Each camp is linked to its own numbered bags.** A camp code and QR tag at check-in, and an AED 20 refundable deposit plus a raffle ticket when the bags come back. Responsibility becomes visible.

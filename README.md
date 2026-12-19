@@ -22,7 +22,7 @@ Athar fixes both.
 | Live app | https://hexa3.github.io/athar-tal-moreeb/app/ |
 | Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
-| What already exists | [docs/existing-solutions.md](docs/existing-solutions.md) |
+| What already exists | [docs/existing-solutions.md](docs/existing-solutions.md), with a side-by-side of what each one does and what only Athar does |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | How we measure it | [docs/how-we-measure.md](docs/how-we-measure.md) |
 | User tests | [docs/user-tests.md](docs/user-tests.md) |
@@ -146,6 +146,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
 - Partners we've contacted, in [docs/partnership/](docs/partnership/).
 - A 3-minute demo video, linked at the top of this README.
+- [docs/existing-solutions.md](docs/existing-solutions.md): a side-by-side of what each existing effort does, and the three parts only Athar puts together.
 - Demo crew map: a **Simulation** slider replays this festival's real hourly wind at Tal Moreeb over the sample camps, clearly labelled as a simulation.
 - 31 automated tests, all passing.
 
