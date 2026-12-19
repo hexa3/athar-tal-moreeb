@@ -221,6 +221,9 @@
       '</div>' +
       '<label><input type="checkbox" name="grazing"> ' + T('Camp is next to camel grazing or a herd route') + '</label>' +
       locFields() +
+      '<p class="muted small" id="packnote">' + (pointsText()
+        ? T('The tag lists what to pack out and the nearest disposal points: {points}.', { points: e(pointsText()) })
+        : T('The tag lists what to pack out. Add your disposal points in <a href="#/data">Data → Settings</a> so they print on every tag.')) + '</p>' +
       '<div class="row" style="margin-top:12px"><button>' + T('Register camp and print tag') + '</button></div>' +
       '</form>' +
       (recent ? '<h2>' + T('Latest camps') + '</h2><div class="card"><table>' + th(['Code', 'Camp', 'Status', '#Bags', 'Checked in']) + recent + '</table></div>' : '');
@@ -248,6 +251,29 @@
     };
   };
 
+  // Pack it out: what to check before leaving, and where the nearest disposal points are.
+  // Asked for by a tester on 19 December 2026. The points are only what the team set in
+  // Data → Settings; with none set, the tag says to ask the gate volunteer instead of naming a place.
+  var PACK_OUT = [
+    ['Plastic bags and wrappers', 'الأكياس البلاستيكية والأغلفة'],
+    ['Bottles and cans', 'القوارير والعلب'],
+    ['Rope, cable ties and tent pegs', 'الحبال وأربطة التثبيت وأوتاد الخيام'],
+    ['Food scraps and charcoal', 'بقايا الطعام والفحم'],
+    ['Disposable plates, cups and cutlery', 'الأطباق والأكواب والملاعق البلاستيكية']
+  ];
+  function packOutHTML(ar) {
+    var i = ar ? 1 : 0, o = ar ? 0 : 1, olang = ar ? 'en' : 'ar', odir = ar ? 'ltr' : 'rtl';
+    var pts = pointsText().split(/;|\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var where = pts.length
+      ? '<b>' + (ar ? 'أقرب نقاط الجمع' : 'Nearest disposal points') + ':</b> ' + pts.map(e).join(' · ')
+      : (ar ? 'اسألوا متطوع البوابة عن أقرب نقطة جمع.' : 'Ask the gate volunteer where the nearest disposal point is.');
+    return '<div class="packout" id="packout">' +
+      '<div class="packout-h">' + (ar ? 'قبل المغادرة، اجمعوا كل شيء' : 'Pack it out: before you leave, check for') +
+      '<span class="o" lang="' + olang + '" dir="' + odir + '">' + (ar ? 'Pack it out: before you leave, check for' : 'قبل المغادرة، اجمعوا كل شيء') + '</span></div>' +
+      '<ul>' + PACK_OUT.map(function (p) { return '<li><span class="box" aria-hidden="true"></span><span class="t">' + p[i] + '<span class="o muted" lang="' + olang + '" dir="' + odir + '">' + p[o] + '</span></span></li>'; }).join('') + '</ul>' +
+      '<div class="packout-where">' + where + '</div></div>';
+  }
+
   // The tag goes home with the camp, so it is always in both languages:
   // the screen's language first, the other one underneath.
   routes.tag = function (code) {
@@ -264,6 +290,7 @@
     var v = { code: ltr(e(c.code)), points: e(pointsText()), deposit: e(c.deposit) };
     function fill(s) { return s.replace(/\{(\w+)\}/g, function (m, k) { return v[k]; }); }
     var list = '<ol>' + steps.map(function (s) { return '<li>' + fill(s[ar ? 1 : 0]) + '</li>'; }).join('') + '</ol>';
+    list += packOutHTML(ar);
     var other = ar
       ? '<p class="small" lang="en" dir="ltr">When you leave, bring the bags back to the collection point and get your deposit back. Look after the desert and the camels.</p>'
       : '<p class="ar" lang="ar" dir="rtl">عند المغادرة، أعيدوا الأكياس إلى نقطة الجمع واستردوا التأمين. حافظوا على الصحراء وعلى الإبل.</p>';

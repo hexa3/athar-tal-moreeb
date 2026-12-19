@@ -256,12 +256,18 @@ test('tour never covers a scanned bag tag', { skip }, () => {
 test('tags carry only what the team set: no invented return points; bags and event line come from Settings', () => {
   // a phone that still holds the old invented default is treated as "not set"
   const old = { seq: 0, camps: [], returns: [], zones: [], counts: [], reports: [], clears: [], tests: [], settings: { centre: null, wind: { from: 315, speed: 18 }, deposit: 20, points: 'Gate A collection tent; Liwa Village bins' } };
-  const { go, $, set, submit, errors } = boot({ ls: { 'athar.v1': JSON.stringify(old) } });
+  const { go, $, $$, set, submit, errors } = boot({ ls: { 'athar.v1': JSON.stringify(old) } });
   go('#/checkin'); set($('#f'), 'name', 'Plain camp'); submit($('#f'));
   let tag = $('.tag').textContent;
   assert.doesNotMatch(tag, /Gate A/);
   assert.match(tag, /bring the bags to the collection point/);
   assert.match(tag, /Liwa International Festival · Tal Moreeb/);
+  // pack-out checklist (a tester asked for it on 19 Dec): with no disposal points set, no place is named
+  assert.match($('#packout').textContent, /Pack it out/);
+  assert.strictEqual($$('#packout li').length, 5);
+  assert.match($('#packout').textContent, /Ask the gate volunteer where the nearest disposal point is/);
+  go('#/checkin');
+  assert.match($('#packnote').textContent, /Add your disposal points/);
 
   go('#/data');
   const f = $('#set');
@@ -273,6 +279,7 @@ test('tags carry only what the team set: no invented return points; bags and eve
   set($('#f'), 'name', 'Custom camp'); submit($('#f'));
   tag = $('.tag').textContent;
   assert.match(tag, /bring the bags to: Blue tent by the car park/);
+  assert.match($('#packout .packout-where').textContent, /Nearest disposal points: Blue tent by the car park/);
   assert.match(tag, /Tal Moreeb camping weekend/);
   assert.match(tag, /5 bags/);
   assert.deepStrictEqual(errors, []);

@@ -136,6 +136,8 @@
     // ---- tag ----
     'No camp with code {code}.': 'لا يوجد مخيم بالرمز {code}.',
     'Print tag': 'اطبع البطاقة',
+    'The tag lists what to pack out and the nearest disposal points: {points}.': 'تذكر البطاقة ما يجب جمعه قبل المغادرة وأقرب نقاط الجمع: {points}.',
+    'The tag lists what to pack out. Add your disposal points in <a href="#/data">Data → Settings</a> so they print on every tag.': 'تذكر البطاقة ما يجب جمعه قبل المغادرة. أضيفوا نقاط الجمع من <a href="#/data">البيانات ← الإعدادات</a> لتُطبع على كل بطاقة.',
     'Next camp': 'المخيم التالي',
     'Liwa International Festival · Tal Moreeb': 'مهرجان ليوا الدولي · تل مرعب',
     '{n} bags': 'عدد الأكياس: {n}',
