@@ -33,7 +33,7 @@ Athar fixes both.
 |---|---|
 | Guide for judges | [JUDGES.md](JUDGES.md) |
 | Live app | https://hexa3.github.io/athar-tal-moreeb/app/ |
-| Demo video (3 min) | [Watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) |
+| Demo video (2:39) | [Watch on Google Drive](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) |
 | Pitch deck (8 slides) | [docs/pitch-deck.pdf](docs/pitch-deck.pdf) |
 | What already exists | [docs/existing-solutions.md](docs/existing-solutions.md), with a side-by-side of what each one does and what only Athar does |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
@@ -115,7 +115,7 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
 ## AI assistant (optional)
 
-Najma the camel, Athar's assistant, uses Claude (Anthropic) for two jobs:
+Najma the camel, Athar's assistant, uses Claude (Anthropic) for two jobs. It is **off on the live app**: no team proxy is deployed and no key is set, so judges see the app without it. The tests in this repo use mocked AI replies.
 
 - **Sightings in your own words.** A camel owner types or pastes a WhatsApp message in Arabic or English ("شفت أكياس كثيرة عند السياج…"). The assistant fills in the sighting form, translates the message and lists what the crew still needs to know. The person checks the form and presses Send.
 - **Crew briefing.** It turns the top of the priority list, the wind and recent sightings into a short WhatsApp message for the crew, in English and Arabic, without changing the order of the stops.
@@ -144,6 +144,9 @@ npm test
 
 ```
 app/index.html       shell and navigation
+app/account.js       first screen: Continue with Google or Try the demo; real and demo records kept apart
+app/i18n.js          Arabic for every screen
+app/tour.js          guided tour on the first visit
 app/app.js           screens: check-in, tag, return, crew map, survey, sightings, user tests, evidence report, data
 app/wind.js          this festival's real hourly wind at Tal Moreeb, for the demo's Simulation slider
 app/core.js          pure logic: codes, camp status, risk, wind drift, survey analysis and permutation tests
@@ -155,6 +158,7 @@ app/sw.js            offline cache
 test/core.test.js    unit tests for core.js
 test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page (AI replies mocked)
+test/i18n.test.js    every on-screen string has Arabic, with the same placeholders
 docs/                how we measure it, what already exists, AI tools used, pitch deck, screenshots
 ```
 
