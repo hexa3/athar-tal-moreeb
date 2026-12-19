@@ -44,6 +44,11 @@ These screenshots were taken from the live app at https://hexa3.github.io/athar-
 | <img src="docs/judges/10-arabic.png" width="240" alt="Camp check-in in Arabic, right to left"> | <img src="docs/judges/11-ai-sighting.png" width="240" alt="AI filled the sighting form from an Arabic message"> | <img src="docs/judges/12-ai-briefing.png" width="240" alt="AI crew briefing in English and Arabic"> |
 | Every screen in Arabic, right to left. | A real AI answer on the live app: an Arabic message about some 10 bags by a fence with animals grazing becomes a filled form (bags, 10, camel owner, animals present) plus what is still needed. A person checks it and presses Send. | A real AI answer: the top of the priority list and the wind turned into a WhatsApp briefing in English and Arabic. The camps are sample data. |
 
+| 13. Pack it out |
+|:---:|
+| <img src="docs/judges/13-pack-out-checklist.png" width="240" alt="Pack it out checklist on the camp tag"> |
+| Built on 19 December because a tester asked: a pack-out checklist on every camp tag, with the nearest disposal points the team sets (none are set in the demo, so it says to ask the gate volunteer). |
+
 ## How it works
 
 ```mermaid
@@ -147,6 +152,7 @@ Where to see it in the code:
 |---|---|---|
 | Live app on GitHub Pages | Live | https://hexa3.github.io/athar-tal-moreeb/app/ |
 | Camp check-in, camp code, printable tag with QR code | Live | Works in demo and signed in. No real camp has been checked in. |
+| Pack-out checklist and nearest disposal points on the tag | Live | Built on 19 December 2026 after a tester asked for it. Disposal points print only once the team sets them in **Data → Settings**; none are set yet. |
 | Bag return and deposit record | Live | Works in demo and signed in. No real bag has been returned and no deposit has been taken. |
 | Crew map and priority list | Live | Runs on the demo's sample camps. No real crew has used it. |
 | Live wind (Get live wind) | Live | Real current wind from the Open-Meteo API. |

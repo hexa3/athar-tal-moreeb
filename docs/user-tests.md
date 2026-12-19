@@ -36,14 +36,7 @@ Quoted exactly as written, with their permission.
 |---|---|
 | Most festival visitors won't use an app that isn't fully in Arabic. | A full Arabic version of every screen, right to left, switchable at any time. Camp tags are printed in both languages. |
 | A first-time user needs to know what Athar is before using it. | A guided tour on the first visit, which can be replayed from **Data** or the **?** button. Tester 4, on 19 December, singled out this tutorial. |
-
-## What comes next because of them
-
-This is not built yet.
-
-| They said | What comes next |
-|---|---|
-| Tester 3: a short checklist of what campers should pack out, or where the nearest disposal points are. | A pack-out checklist and the nearest disposal points on the camp tag and the check-in screen, using the return points the team sets in **Data → Settings**. |
+| Tester 3, 19 December: a short checklist of what campers should pack out, or where the nearest disposal points are. | Built the same day ([commit 0838cb6](https://github.com/hexa3/athar-tal-moreeb/commit/0838cb6)): every camp tag now has a **Pack it out** checklist in Arabic and English (bags and wrappers, bottles and cans, rope and tent pegs, food scraps and charcoal, disposable plates and cups) and the **nearest disposal points** the team sets in **Data → Settings**. With none set, the tag says to ask the gate volunteer rather than naming a place, and the check-in screen reminds the volunteer to add them. |
 
 ## Not tested yet
 
@@ -51,4 +44,4 @@ The field pilot at Tal Moreeb has not started, so no camp, bag or survey numbers
 
 ## Adding a session
 
-Add one row per person to the table above: date, role (no names), how they used it, and what they said in their own words. Add a row under "What we changed" when a session leads to a change, or under "What comes next" when it is not built yet. The app's **User tests** screen keeps the same notes on the phone, for the evidence report.
+Add one row per person to the table above: date, role (no names), how they used it, and what they said in their own words. Add a row under "What we changed" when a session leads to a change. The app's **User tests** screen keeps the same notes on the phone, for the evidence report.
