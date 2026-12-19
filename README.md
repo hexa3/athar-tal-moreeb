@@ -6,7 +6,7 @@
 
 Tatweer Hackathon · Track 1: Environment · "Protecting Al Dhafra's water and nature"
 
-[**Open the live app**](https://hexa3.github.io/athar-tal-moreeb/app/) · [Demo video (2:39)](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf)
+[**Open the live app**](https://hexa3.github.io/athar-tal-moreeb/app/) · [Demo video (2:54)](https://drive.google.com/file/d/1vtG9opL3uVABP_TgoTjtdp0AT6XbZLXQ/view?usp=sharing) · [Pitch deck](docs/pitch-deck.pdf)
 
 <img src="docs/screenshots/hero.png" alt="Athar on a phone: camp check-in, the camp's QR tag, the crew map with the wind replay, and the survey result" width="100%">
 
@@ -63,6 +63,12 @@ On 17 December 2026 we emailed Tadweer Group and ADNOC Schools (Ghayathi and Mad
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/3-return.png" width="230" alt="Bag return screen for camp TM code, with bags and kg"> | <img src="docs/screenshots/5-priority.png" width="230" alt="Crew priority list ranked by risk"> | <img src="docs/screenshots/7-arabic.png" width="230" alt="Camp check-in in Arabic"> |
 | Scan the tag, log bags and kg, refund the deposit | Camps ranked by bags out, hours, wind and camels | Every screen in Arabic and English |
+
+## On a foldable (iPhone Duo)
+
+<img src="docs/screenshots/duo.png" alt="Athar on an iPhone Duo: closed on the cover screen, opening, and open with two pages either side of the fold" width="100%">
+
+Closed, the iPhone Duo's cover screen is about 382 CSS px wide, so Athar keeps its phone layout. Opened, the inner screen is about 951 × 620 with the fold down the middle, so every screen turns into two pages with a gap over the fold, and nothing sits on the crease (above: the crew numbers and wind on the left page, the priority list on the right). The header gets shorter so more of each page fits. Safari only reports the fold (`horizontal-viewport-segments: 2`) behind a feature flag for now, so the app also spots the open screen by its size on a touch screen. Laptops and iPads keep the normal layout. These screens come from Chromium set to the Duo's sizes, not from a real device. Sources: [Apple Newsroom](https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/), [viewport sizes](https://iphoneduobestpractices.com/web/viewport-sizes) and [viewport segments](https://iphoneduobestpractices.com/web/viewport-segments) from iPhone Duo Best Practices.
 
 ## How it works
 
@@ -155,6 +161,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 
 ## Changes since Milestone 3
 
+- Fits foldable phones like the iPhone Duo: the phone layout on the cover screen, two pages with nothing on the fold when it is open. See [On a foldable](#on-a-foldable-iphone-duo).
 - Full Arabic version of the whole app, right to left, and a guided tour on first visit.
 - Sign in with Google, or press **Try the demo** to see a sample season kept apart from real records, with a Demo mode bar on every screen. A privacy page is linked from the first screen.
 - Camp tags printed from the demo open the demo on any phone that scans them.
