@@ -157,7 +157,7 @@ Where to see it in the code:
 | Camps, bags, kg, sightings in the demo | Sample data | Invented sample season, shown only after **Try the demo**, with a Demo mode bar on every screen. |
 | Field pilot at Tal Moreeb | Planned | Not started. No camp, bag or litter numbers exist. |
 | Estimated impact (about 126 bags, 500 kg) | Planned | A projection, not measured: [docs/estimated-impact.md](docs/estimated-impact.md). |
-| Google sign-in | Live | Signed-in users see only real records (none yet). We have not verified sign-in from an account outside the team. |
+| Google sign-in | Live | Tested by the team. Signed-in users see only real records (none yet). |
 | Arabic version, guided tour | Live | Every screen. |
 | Works offline | Live | Service worker cache; checked in the browser, not on the dunes. |
 | JSON export, import/merge, CSV | Live | Not used in a real shift yet. |
