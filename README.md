@@ -44,8 +44,8 @@ Athar fixes both.
 ## Where Athar stands
 
 - **Working:** check-in with QR tags, bag returns, the crew map with live wind, sightings, the litter survey with its permutation test, and the evidence report. Every screen works in English and Arabic, and the app works offline. 31 automated tests pass, including end-to-end tests of the real page.
-- **Tested with real people:** two people outside the team, a first-year university student and a cybersecurity student at a university in Al Ain, used Athar on their own phones in recorded video calls, one on 13 December and one on 14 December. Both found it easy to use. One would use it on their next camping trip, the other to report plastic bags they see.
-- **Changed because of them:** they told us most festival visitors won't use an app that isn't fully in Arabic, and that a first-time user needs to know what Athar is first. So we built a full Arabic version of every screen and a guided tour on first visit. Details: [docs/user-tests.md](docs/user-tests.md).
+- **Tested with real people:** five people outside the team used Athar on their own phones. Two, a first-year university student and a cybersecurity student at a university in Al Ain, did it in recorded video calls on 13 and 14 December: both found it easy, one would use it on their next camping trip, the other to report plastic bags they see. Three more tried it in person on 19 December and asked not to be named. One called it "a great initiative and implementation", one said the "clean layout is easy to understand right away" and loved the tutorial, and one called the wind check "really smart because the winds are very strong in the desert". Their words in full: [docs/user-tests.md](docs/user-tests.md#in-their-own-words-19-december-2026).
+- **Changed because of them:** they told us most festival visitors won't use an app that isn't fully in Arabic, and that a first-time user needs to know what Athar is first. So we built a full Arabic version of every screen and a guided tour on first visit; on 19 December a tester singled out that tutorial. A tester on 19 December asked for a pack-out checklist and the nearest disposal points, which comes next. Details: [docs/user-tests.md](docs/user-tests.md).
 - **Not started yet:** the field pilot at Tal Moreeb. There are no camp, bag or litter numbers yet. Signed-in volunteers see only real records. **Try the demo** opens a separate copy filled with a sample season, with a "Demo mode" bar on every screen. The survey zones and the test that will measure the result are ready for the first count.
 - **Estimated impact:** about 126 bags (about 500 kg) of camp waste brought back to the gate in one season, **projected** (middle case, not measured). Sources and calculations: [docs/estimated-impact.md](docs/estimated-impact.md).
 
@@ -168,7 +168,7 @@ docs/                how we measure it, what already exists, AI tools used, pitc
 - Sign in with Google, or press **Try the demo** to see a sample season kept apart from real records, with a Demo mode bar on every screen. A privacy page is linked from the first screen.
 - Camp tags printed from the demo open the demo on any phone that scans them.
 - Nothing invented on the tags: return points, bags per camp and the event line are set by the team in **Data → Settings**.
-- [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team, on 13 and 14 December, and what we changed after them.
+- [docs/user-tests.md](docs/user-tests.md): five people outside the team, two in recorded calls on 13 and 14 December and three in person on 19 December, their words, and what we changed after them.
 - [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
 - Outreach emails to Tadweer Group and ADNOC Schools on 17 December. No partnership: none has confirmed working with us.
 - A demo video (2:39), linked at the top of this README.

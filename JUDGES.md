@@ -163,7 +163,7 @@ Where to see it in the code:
 | Works offline | Live | Service worker cache; tested with the browser set to offline. |
 | JSON export, import/merge, CSV | Live | Not used in a real shift yet. |
 | AI assistant (sightings, crew briefing) | Live | On for every visitor through the team proxy on Groq (openai/gpt-oss-120b). Tried on the live app on 19 December 2026 with a real Arabic sighting and a crew briefing (screens 11 and 12). It only fills a form or drafts a message; a person checks it. The automated tests mock the AI so they run offline and free; the live AI was tested by hand on 19 December 2026. |
-| User tests | Live | Two people outside the team, in recorded video calls on 13 and 14 December 2026: [docs/user-tests.md](docs/user-tests.md). Two university students in the UAE, a first-year student and a cybersecurity student in Al Ain. |
+| User tests | Live | Five people outside the team, on their own phones: two university students in recorded video calls on 13 and 14 December 2026, and three people in person on 19 December 2026 who asked not to be named. Their words and what we changed: [docs/user-tests.md](docs/user-tests.md). |
 | Automated tests | Live | 31 tests, all passing on 19 December 2026. |
 
 ## Partnership
