@@ -73,6 +73,17 @@ Full method: [docs/how-we-measure.md](docs/how-we-measure.md).
 
 **Targets:** 60+ camps enrolled, 70%+ of bags returned, 40%+ less new litter in Athar zones than in control zones.
 
+## Running Athar for real: who runs it, what it costs, who benefits
+
+| | |
+|---|---|
+| **Who runs it** | Gate and collection-point volunteers, with a clean-up crew using the crew map. This is our plan, not an agreement: we have asked Tadweer Group and ADNOC Schools for support (see "Partners we've contacted"). Tadweer's engagement teams or a volunteer clean-up group could run the gate and the crew map with no changes to the app. |
+| **What the app costs** | Nothing to host: it is a static site on GitHub Pages and Netlify's free tier, with no server and no database. Records stay on the volunteers' phones and are merged by file at the end of a shift. The optional AI assistant is off by default and only costs anything if a team turns it on with its own API key. |
+| **What it needs on the ground** | Per camp: 3 heavy bags and one printed tag. Per gate: a phone the volunteer already has and a printer for tags. Return points, bags per camp, deposit and the event line are all set in **Data → Settings**, so nothing on a tag is hard-coded. |
+| **Who pays** | Campers pay a refundable AED 20 deposit, returned with their bags. Unclaimed deposits go to the festival's clean-up effort (about AED 360 in our middle case, [estimated-impact.md](docs/estimated-impact.md)). Bags and tag printing are the only running costs. |
+| **Who benefits** | Camel owners, whose animals graze where plastic blows; clean-up crews, who search where the wind took the plastic instead of everywhere; campers, who get their deposit back and a raffle ticket; and the festival, with cleaner dunes. |
+| **After the hackathon** | Athar is open source (MIT). Any group can host its own copy for free and set it up for another event or camping area in Al Dhafra from **Data → Settings**, with no code changes. |
+
 ## Built for the dunes
 
 - **Works offline.** A service worker caches the app, and data is saved on the phone as it's entered. Signal on the dunes is patchy.
@@ -123,6 +134,18 @@ test/ai.test.js      tests for the AI request and error handling
 test/ui.test.js      end-to-end tests of the real page (AI replies mocked)
 docs/                how we measure it, what already exists, AI tools used, pitch deck
 ```
+
+## Changes since Milestone 3
+
+- Full Arabic version of the whole app, right to left, and a guided tour on first visit.
+- Sign in with Google, or press **Try the demo** to see a sample season kept apart from real records, with a Demo mode bar on every screen. A privacy page is linked from the first screen.
+- Camp tags printed from the demo open the demo on any phone that scans them.
+- Nothing invented on the tags: return points, bags per camp and the event line are set by the team in **Data → Settings**.
+- [docs/user-tests.md](docs/user-tests.md): two recorded sessions with people outside the team, on 13 and 14 December, and what we changed after them.
+- [docs/estimated-impact.md](docs/estimated-impact.md): projected bags and kilograms, with sources and assumptions.
+- Partners we've contacted, in [docs/partnership/](docs/partnership/).
+- A 3-minute demo video, linked at the top of this README.
+- 31 automated tests, all passing.
 
 ## Changes since check-in 2
 
